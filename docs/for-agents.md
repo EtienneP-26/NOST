@@ -144,13 +144,13 @@ Ended sessions stay listed and readable until `nost stop`.
 `handoff` creates a new session that waits for the human. Use it for `sudo`, passwords, logins, confirmations and decisions.
 
 ```sh
-nost handoff install --limited --note "Installs ripgrep, needs your sudo password" -- "sudo apt install ripgrep"
+nost handoff install --limited --note "Installs ripgrep, needs your sudo password" "sudo apt install ripgrep"
 ```
 
 With `--prefill`, the command is typed but not run. The human reviews it and presses Enter. A prefilled command is a single line.
 
 ```sh
-nost handoff deploy --limited --prefill --note "Check the host before Enter" -- "./deploy.sh prod"
+nost handoff deploy --limited --prefill --note "Check the host before Enter" "./deploy.sh prod"
 ```
 
 Then:
@@ -214,6 +214,6 @@ Read the full guide with `nost agent-guide` before first use.
 - Create: `nost new <name> -d`, then `nost send <name> "command" --limited`.
 - Wait with `nost wait <name> --state idle,waiting,done,failed --timeout 10m`. Never `sleep`.
 - Read with `nost read <name>`.
-- For sudo, passwords or a human decision: `nost handoff <name> --limited -- "command"`, then ask the user to run `nost open <name>`.
+- For sudo, passwords or a human decision: `nost handoff <name> "command" --limited`, then ask the user to run `nost open <name>`.
 - Never ask for or type a password. Never bypass a refusal. Never stop a session you did not create.
 ```

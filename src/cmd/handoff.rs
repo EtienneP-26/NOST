@@ -18,7 +18,7 @@ const SIZE: (u16, u16) = (24, 80);
 /// Check the command, start its detached session and say how to open it.
 pub fn run(args: HandoffArgs, cfg: &Config) -> Result<(), Error> {
     paths::valid_name(&args.name)?;
-    let command = line(&args.command);
+    let command = args.command;
     visible(&command)?;
     let here = directory(Path::new("."))?;
     let dir = match &args.dir {
@@ -38,23 +38,6 @@ pub fn run(args: HandoffArgs, cfg: &Config) -> Result<(), Error> {
     // The session exists now: a closed pipe must not turn that into a failure.
     let _ = std::io::stdout().write_all(message.as_bytes());
     Ok(())
-}
-
-/// One shell line: a single string as it is, several words quoted.
-fn line(words: &[String]) -> String {
-    match words {
-        [only] => only.clone(),
-        _ => words.iter().map(|w| quote(w)).collect::<Vec<_>>().join(" "),
-    }
-}
-
-/// Quote a word so that the shell reads it back unchanged.
-fn quote(word: &str) -> String {
-    let plain = |c: char| c.is_ascii_alphanumeric() || "_-+=:,./@%".contains(c);
-    if !word.is_empty() && word.chars().all(plain) && !word.starts_with('=') {
-        return word.into();
-    }
-    format!("'{}'", word.replace('\'', r"'\''"))
 }
 
 /// Refuse characters that the human could not see, in every mode.
@@ -154,17 +137,6 @@ fn message(name: &str, handoff: &Handoff) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Several words are quoted, a single string is kept.
-    #[test]
-    fn builds_the_shell_line() {
-        let words = |w: &[&str]| w.iter().map(ToString::to_string).collect::<Vec<_>>();
-        assert_eq!(line(&words(&["a | b"])), "a | b");
-        assert_eq!(
-            line(&words(&["echo", "a b", "it's", ""])),
-            r"echo 'a b' 'it'\''s' ''"
-        );
-    }
 
     /// Invisible characters are refused, accents and newlines are not.
     #[test]

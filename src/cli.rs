@@ -96,7 +96,7 @@ pub enum Command {
     /// Prepare a command that you finish, for example to type a password
     #[command(after_help = "Examples:
   nost handoff install \"sudo apt install ripgrep\"
-  nost handoff deploy --prefill --note 'check the host' -- ./deploy.sh prod")]
+  nost handoff deploy --prefill --note 'check the host' \"./deploy.sh prod\"")]
     Handoff(HandoffArgs),
     /// Print the guide for AI agents
     #[command(after_help = "Example:
@@ -132,8 +132,8 @@ pub struct NewArgs {
     /// Create the session without entering it
     #[arg(short, long)]
     pub detached: bool,
-    /// Program to run, after '--' or as one quoted string [default: your shell]
-    #[arg(trailing_var_arg = true)]
+    /// Program to run, after '--' [default: your shell]
+    #[arg(last = true)]
     pub command: Vec<String>,
 }
 
@@ -274,9 +274,8 @@ pub struct WaitArgs {
 pub struct HandoffArgs {
     /// Name of the session to create
     pub name: String,
-    /// Command for the human, after '--' or as one quoted string
-    #[arg(required = true, trailing_var_arg = true)]
-    pub command: Vec<String>,
+    /// Command for the human, as one quoted string
+    pub command: String,
     /// Type the command without Enter, so the human reviews it first
     #[arg(long)]
     pub prefill: bool,
@@ -330,4 +329,34 @@ fn duration(s: &str) -> Result<Duration, String> {
         .checked_mul(millis)
         .map(Duration::from_millis)
         .ok_or_else(|| "duration too large".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Options are options, before or after the quoted handoff command.
+    #[test]
+    fn handoff_options_may_follow_the_command() {
+        use clap::Parser;
+        for args in [
+            ["nost", "handoff", "x", "a b", "--note", "n", "--full"],
+            ["nost", "handoff", "--full", "--note", "n", "x", "a b"],
+        ] {
+            let Command::Handoff(got) = Cli::try_parse_from(args).unwrap().command else {
+                panic!("not a handoff");
+            };
+            assert_eq!(got.command, "a b");
+            assert_eq!(got.note.as_deref(), Some("n"));
+            assert!(got.mode.full);
+        }
+    }
+
+    /// The program of `new` needs `--`, so that its options are never mixed up.
+    #[test]
+    fn new_takes_its_program_after_two_dashes() {
+        use clap::Parser;
+        assert!(Cli::try_parse_from(["nost", "new", "x", "top"]).is_err());
+        assert!(Cli::try_parse_from(["nost", "new", "x", "-d", "--", "top", "-d", "1"]).is_ok());
+    }
 }
