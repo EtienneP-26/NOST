@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches Cargo.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag does not match the Cargo.toml version $version"
+            exit 1
+          fi
+      - name: Install shells used by the tests
+        run: sudo apt-get update && sudo apt-get install -y zsh fish
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --locked --target "$TARGET"
+      - name: Build
+        run: cargo build --locked --release --target "$TARGET"
+      - name: Package
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          name="nost-v$version-$TARGET"
+          bin="target/$TARGET/release/nost"
+          mkdir -p "$name/completions" out
+          cp "$bin" LICENSE README.md "$name/"
+          "$bin" __man > "$name/nost.1"
+          "$bin" completions bash > "$name/completions/nost.bash"
+          "$bin" completions zsh > "$name/completions/_nost"
+          "$bin" completions fish > "$name/completions/nost.fish"
+          tar -czf "out/$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: out/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish the release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - name: Checksums
+        run: cd out && sha256sum *.tar.gz > SHA256SUMS
+      - name: Release notes from the changelog
+        run: |
+          awk -v head="## [${GITHUB_REF_NAME#v}]" '
+            index($0, "## [") == 1 { found = index($0, head) == 1; next }
+            found' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::no notes in CHANGELOG.md"; exit 1; }
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
