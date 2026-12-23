@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
 <style>
 text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
-.f{visibility:hidden;animation:7.64s step-end infinite}
+.f{visibility:hidden;animation:7.65s step-end infinite}
 .l{visibility:visible}
-@keyframes k0{0.000%{visibility:visible}11.629%,100%{visibility:hidden}}#g0{animation-name:k0}
-@keyframes k1{0%{visibility:hidden}11.629%{visibility:visible}12.675%,100%{visibility:hidden}}#g1{animation-name:k1}
-@keyframes k2{0%{visibility:hidden}12.675%{visibility:visible}14.258%,100%{visibility:hidden}}#g2{animation-name:k2}
-@keyframes k3{0%{visibility:hidden}14.258%{visibility:visible}15.304%,100%{visibility:hidden}}#g3{animation-name:k3}
-@keyframes k4{0%{visibility:hidden}15.304%{visibility:visible}16.351%,100%{visibility:hidden}}#g4{animation-name:k4}
-@keyframes k5{0%{visibility:hidden}16.351%{visibility:visible}20.811%,100%{visibility:hidden}}#g5{animation-name:k5}
-@keyframes k6{0%{visibility:hidden}16.351%{visibility:visible}100%{visibility:visible}}#g6{animation-name:k6}
-@keyframes k7{0%{visibility:hidden}20.811%{visibility:visible}20.955%,100%{visibility:hidden}}#g7{animation-name:k7}
-@keyframes k8{0%{visibility:hidden}20.955%{visibility:visible}34.048%,100%{visibility:hidden}}#g8{animation-name:k8}
-@keyframes k9{0%{visibility:hidden}20.955%{visibility:visible}100%{visibility:visible}}#g9{animation-name:k9}
-@keyframes k10{0%{visibility:hidden}34.048%{visibility:visible}60.759%,100%{visibility:hidden}}#g10{animation-name:k10}
-@keyframes k11{0%{visibility:hidden}34.048%{visibility:visible}100%{visibility:visible}}#g11{animation-name:k11}
-@keyframes k12{0%{visibility:hidden}60.759%{visibility:visible}100%{visibility:visible}}#g12{animation-name:k12}
+@keyframes k0{0.000%{visibility:visible}11.624%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}11.624%{visibility:visible}12.670%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}12.670%{visibility:visible}14.252%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}14.252%{visibility:visible}15.298%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}15.298%{visibility:visible}16.357%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}16.357%{visibility:visible}20.816%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}16.357%{visibility:visible}100%{visibility:visible}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}20.816%{visibility:visible}20.973%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}20.973%{visibility:visible}34.061%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}20.973%{visibility:visible}100%{visibility:visible}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}34.061%{visibility:visible}60.774%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}34.061%{visibility:visible}100%{visibility:visible}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}60.774%{visibility:visible}100%{visibility:visible}}#g12{animation-name:k12}
 @media (prefers-reduced-motion:reduce){.f{animation:none!important}}
 </style>
 <rect width="692" height="416" rx="8" fill="#16181d"/>

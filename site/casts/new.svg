@@ -1,52 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
 <style>
 text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
-.f{visibility:hidden;animation:15.06s step-end infinite}
+.f{visibility:hidden;animation:15.07s step-end infinite}
 .l{visibility:visible}
-@keyframes k0{0.000%{visibility:visible}5.902%,100%{visibility:hidden}}#g0{animation-name:k0}
-@keyframes k1{0%{visibility:hidden}5.902%{visibility:visible}6.433%,100%{visibility:hidden}}#g1{animation-name:k1}
-@keyframes k2{0%{visibility:hidden}6.433%{visibility:visible}7.230%,100%{visibility:hidden}}#g2{animation-name:k2}
-@keyframes k3{0%{visibility:hidden}7.230%{visibility:visible}7.761%,100%{visibility:hidden}}#g3{animation-name:k3}
-@keyframes k4{0%{visibility:hidden}7.761%{visibility:visible}8.557%,100%{visibility:hidden}}#g4{animation-name:k4}
-@keyframes k5{0%{visibility:hidden}8.557%{visibility:visible}9.095%,100%{visibility:hidden}}#g5{animation-name:k5}
-@keyframes k6{0%{visibility:hidden}9.095%{visibility:visible}9.892%,100%{visibility:hidden}}#g6{animation-name:k6}
-@keyframes k7{0%{visibility:hidden}9.892%{visibility:visible}10.423%,100%{visibility:hidden}}#g7{animation-name:k7}
-@keyframes k8{0%{visibility:hidden}10.423%{visibility:visible}11.226%,100%{visibility:hidden}}#g8{animation-name:k8}
-@keyframes k9{0%{visibility:hidden}11.226%{visibility:visible}11.757%,100%{visibility:hidden}}#g9{animation-name:k9}
-@keyframes k10{0%{visibility:hidden}11.757%{visibility:visible}12.554%,100%{visibility:hidden}}#g10{animation-name:k10}
-@keyframes k11{0%{visibility:hidden}12.554%{visibility:visible}13.085%,100%{visibility:hidden}}#g11{animation-name:k11}
-@keyframes k12{0%{visibility:hidden}13.085%{visibility:visible}13.888%,100%{visibility:hidden}}#g12{animation-name:k12}
-@keyframes k13{0%{visibility:hidden}13.888%{visibility:visible}14.419%,100%{visibility:hidden}}#g13{animation-name:k13}
-@keyframes k14{0%{visibility:hidden}14.419%{visibility:visible}15.223%,100%{visibility:hidden}}#g14{animation-name:k14}
-@keyframes k15{0%{visibility:hidden}15.223%{visibility:visible}15.754%,100%{visibility:hidden}}#g15{animation-name:k15}
-@keyframes k16{0%{visibility:hidden}15.754%{visibility:visible}16.550%,100%{visibility:hidden}}#g16{animation-name:k16}
-@keyframes k17{0%{visibility:hidden}16.550%{visibility:visible}18.828%,100%{visibility:hidden}}#g17{animation-name:k17}
-@keyframes k18{0%{visibility:hidden}16.550%{visibility:visible}34.581%,100%{visibility:hidden}}#g18{animation-name:k18}
-@keyframes k19{0%{visibility:hidden}18.828%{visibility:visible}29.111%,100%{visibility:hidden}}#g19{animation-name:k19}
-@keyframes k20{0%{visibility:hidden}29.111%{visibility:visible}29.642%,100%{visibility:hidden}}#g20{animation-name:k20}
-@keyframes k21{0%{visibility:hidden}29.642%{visibility:visible}30.439%,100%{visibility:hidden}}#g21{animation-name:k21}
-@keyframes k22{0%{visibility:hidden}30.439%{visibility:visible}30.970%,100%{visibility:hidden}}#g22{animation-name:k22}
-@keyframes k23{0%{visibility:hidden}30.970%{visibility:visible}31.773%,100%{visibility:hidden}}#g23{animation-name:k23}
-@keyframes k24{0%{visibility:hidden}31.773%{visibility:visible}32.304%,100%{visibility:hidden}}#g24{animation-name:k24}
-@keyframes k25{0%{visibility:hidden}32.304%{visibility:visible}34.581%,100%{visibility:hidden}}#g25{animation-name:k25}
-@keyframes k26{0%{visibility:hidden}34.581%{visibility:visible}45.124%,100%{visibility:hidden}}#g26{animation-name:k26}
-@keyframes k27{0%{visibility:hidden}45.124%{visibility:visible}45.655%,100%{visibility:hidden}}#g27{animation-name:k27}
-@keyframes k28{0%{visibility:hidden}45.655%{visibility:visible}46.452%,100%{visibility:hidden}}#g28{animation-name:k28}
-@keyframes k29{0%{visibility:hidden}46.452%{visibility:visible}46.983%,100%{visibility:hidden}}#g29{animation-name:k29}
-@keyframes k30{0%{visibility:hidden}46.983%{visibility:visible}47.779%,100%{visibility:hidden}}#g30{animation-name:k30}
-@keyframes k31{0%{visibility:hidden}47.779%{visibility:visible}48.317%,100%{visibility:hidden}}#g31{animation-name:k31}
-@keyframes k32{0%{visibility:hidden}48.317%{visibility:visible}48.848%,100%{visibility:hidden}}#g32{animation-name:k32}
-@keyframes k33{0%{visibility:hidden}48.848%{visibility:visible}51.105%,100%{visibility:hidden}}#g33{animation-name:k33}
-@keyframes k34{0%{visibility:hidden}48.848%{visibility:visible}100%{visibility:visible}}#g34{animation-name:k34}
-@keyframes k35{0%{visibility:hidden}51.105%{visibility:visible}67.384%,100%{visibility:hidden}}#g35{animation-name:k35}
-@keyframes k36{0%{visibility:hidden}51.105%{visibility:visible}100%{visibility:visible}}#g36{animation-name:k36}
-@keyframes k37{0%{visibility:hidden}67.384%{visibility:visible}76.220%,100%{visibility:hidden}}#g37{animation-name:k37}
-@keyframes k38{0%{visibility:hidden}76.220%{visibility:visible}76.751%,100%{visibility:hidden}}#g38{animation-name:k38}
-@keyframes k39{0%{visibility:hidden}76.751%{visibility:visible}77.548%,100%{visibility:hidden}}#g39{animation-name:k39}
-@keyframes k40{0%{visibility:hidden}77.548%{visibility:visible}77.813%,100%{visibility:hidden}}#g40{animation-name:k40}
-@keyframes k41{0%{visibility:hidden}77.813%{visibility:visible}80.084%,100%{visibility:hidden}}#g41{animation-name:k41}
-@keyframes k42{0%{visibility:hidden}77.813%{visibility:visible}100%{visibility:visible}}#g42{animation-name:k42}
-@keyframes k43{0%{visibility:hidden}80.084%{visibility:visible}100%{visibility:visible}}#g43{animation-name:k43}
+@keyframes k0{0.000%{visibility:visible}5.897%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}5.897%{visibility:visible}6.434%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}6.434%{visibility:visible}7.231%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}7.231%{visibility:visible}7.761%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}7.761%{visibility:visible}8.564%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}8.564%{visibility:visible}9.095%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}9.095%{visibility:visible}9.897%,100%{visibility:hidden}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}9.897%{visibility:visible}10.428%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}10.428%{visibility:visible}11.231%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}11.231%{visibility:visible}11.761%,100%{visibility:hidden}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}11.761%{visibility:visible}12.564%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}12.564%{visibility:visible}13.095%,100%{visibility:hidden}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}13.095%{visibility:visible}13.897%,100%{visibility:hidden}}#g12{animation-name:k12}
+@keyframes k13{0%{visibility:hidden}13.897%{visibility:visible}14.428%,100%{visibility:hidden}}#g13{animation-name:k13}
+@keyframes k14{0%{visibility:hidden}14.428%{visibility:visible}15.224%,100%{visibility:hidden}}#g14{animation-name:k14}
+@keyframes k15{0%{visibility:hidden}15.224%{visibility:visible}15.761%,100%{visibility:hidden}}#g15{animation-name:k15}
+@keyframes k16{0%{visibility:hidden}15.761%{visibility:visible}16.557%,100%{visibility:hidden}}#g16{animation-name:k16}
+@keyframes k17{0%{visibility:hidden}16.557%{visibility:visible}18.839%,100%{visibility:hidden}}#g17{animation-name:k17}
+@keyframes k18{0%{visibility:hidden}16.557%{visibility:visible}34.594%,100%{visibility:hidden}}#g18{animation-name:k18}
+@keyframes k19{0%{visibility:hidden}18.839%{visibility:visible}29.108%,100%{visibility:hidden}}#g19{animation-name:k19}
+@keyframes k20{0%{visibility:hidden}29.108%{visibility:visible}29.645%,100%{visibility:hidden}}#g20{animation-name:k20}
+@keyframes k21{0%{visibility:hidden}29.645%{visibility:visible}30.448%,100%{visibility:hidden}}#g21{animation-name:k21}
+@keyframes k22{0%{visibility:hidden}30.448%{visibility:visible}30.978%,100%{visibility:hidden}}#g22{animation-name:k22}
+@keyframes k23{0%{visibility:hidden}30.978%{visibility:visible}31.774%,100%{visibility:hidden}}#g23{animation-name:k23}
+@keyframes k24{0%{visibility:hidden}31.774%{visibility:visible}32.305%,100%{visibility:hidden}}#g24{animation-name:k24}
+@keyframes k25{0%{visibility:hidden}32.305%{visibility:visible}34.594%,100%{visibility:hidden}}#g25{animation-name:k25}
+@keyframes k26{0%{visibility:hidden}34.594%{visibility:visible}44.862%,100%{visibility:hidden}}#g26{animation-name:k26}
+@keyframes k27{0%{visibility:hidden}44.862%{visibility:visible}45.658%,100%{visibility:hidden}}#g27{animation-name:k27}
+@keyframes k28{0%{visibility:hidden}45.658%{visibility:visible}46.189%,100%{visibility:hidden}}#g28{animation-name:k28}
+@keyframes k29{0%{visibility:hidden}46.189%{visibility:visible}46.992%,100%{visibility:hidden}}#g29{animation-name:k29}
+@keyframes k30{0%{visibility:hidden}46.992%{visibility:visible}47.522%,100%{visibility:hidden}}#g30{animation-name:k30}
+@keyframes k31{0%{visibility:hidden}47.522%{visibility:visible}48.325%,100%{visibility:hidden}}#g31{animation-name:k31}
+@keyframes k32{0%{visibility:hidden}48.325%{visibility:visible}48.856%,100%{visibility:hidden}}#g32{animation-name:k32}
+@keyframes k33{0%{visibility:hidden}48.856%{visibility:visible}51.118%,100%{visibility:hidden}}#g33{animation-name:k33}
+@keyframes k34{0%{visibility:hidden}48.856%{visibility:visible}100%{visibility:visible}}#g34{animation-name:k34}
+@keyframes k35{0%{visibility:hidden}51.118%{visibility:visible}67.390%,100%{visibility:hidden}}#g35{animation-name:k35}
+@keyframes k36{0%{visibility:hidden}51.118%{visibility:visible}100%{visibility:visible}}#g36{animation-name:k36}
+@keyframes k37{0%{visibility:hidden}67.390%{visibility:visible}76.219%,100%{visibility:hidden}}#g37{animation-name:k37}
+@keyframes k38{0%{visibility:hidden}67.390%{visibility:visible}100%{visibility:visible}}#g38{animation-name:k38}
+@keyframes k39{0%{visibility:hidden}76.219%{visibility:visible}76.756%,100%{visibility:hidden}}#g39{animation-name:k39}
+@keyframes k40{0%{visibility:hidden}76.756%{visibility:visible}77.559%,100%{visibility:hidden}}#g40{animation-name:k40}
+@keyframes k41{0%{visibility:hidden}77.559%{visibility:visible}77.824%,100%{visibility:hidden}}#g41{animation-name:k41}
+@keyframes k42{0%{visibility:hidden}77.824%{visibility:visible}80.100%,100%{visibility:hidden}}#g42{animation-name:k42}
+@keyframes k43{0%{visibility:hidden}77.824%{visibility:visible}100%{visibility:visible}}#g43{animation-name:k43}
+@keyframes k44{0%{visibility:hidden}80.100%{visibility:visible}100%{visibility:visible}}#g44{animation-name:k44}
 @media (prefers-reduced-motion:reduce){.f{animation:none!important}}
 </style>
 <rect width="692" height="416" rx="8" fill="#16181d"/>
@@ -77,21 +78,22 @@ text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8
 <g id="g24" class="f"><text x="10.0" y="41" textLength="218.4">user@server:~$ nost new wo</text><rect x="228.4" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g25" class="f"><text x="10.0" y="41" textLength="235.2">user@server:~$ nost new work</text><rect x="245.2" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g26" class="f"><text x="10.0" y="23" textLength="117.6">user@server:~$</text><rect x="136.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g27" class="f"><text x="10.0" y="23" textLength="142.8">user@server:~$ ec</text><rect x="152.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g27" class="f"><text x="10.0" y="23" textLength="134.4">user@server:~$ e</text><rect x="144.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g28" class="f"><text x="10.0" y="23" textLength="159.6">user@server:~$ echo</text><rect x="169.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g29" class="f"><text x="10.0" y="23" textLength="184.8">user@server:~$ echo in</text><rect x="194.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g29" class="f"><text x="10.0" y="23" textLength="176.4">user@server:~$ echo i</text><rect x="186.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g30" class="f"><text x="10.0" y="23" textLength="201.6">user@server:~$ echo insi</text><rect x="211.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g31" class="f"><text x="10.0" y="23" textLength="218.4">user@server:~$ echo inside</text><rect x="236.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g31" class="f"><text x="10.0" y="23" textLength="218.4">user@server:~$ echo inside</text><rect x="228.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g32" class="f"><text x="10.0" y="23" textLength="243.6">user@server:~$ echo inside wo</text><rect x="253.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g33" class="f"><rect x="270.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g34" class="f l"><text x="10.0" y="23" textLength="260.4">user@server:~$ echo inside work</text></g>
 <g id="g35" class="f"><rect x="136.0" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g36" class="f l"><text x="10.0" y="41" textLength="92.4">inside work</text><text x="10.0" y="59" textLength="117.6">user@server:~$</text></g>
-<g id="g37" class="f"><text x="10.0" y="77" textLength="117.6">user@server:~$</text><rect x="136.0" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g38" class="f"><text x="10.0" y="77" textLength="151.2">user@server:~$ nos</text><rect x="161.2" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g39" class="f"><text x="10.0" y="77" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g40" class="f"><text x="10.0" y="77" textLength="193.2">user@server:~$ nost lis</text><rect x="203.2" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g41" class="f"><rect x="211.6" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g42" class="f l"><text x="10.0" y="77" textLength="201.6">user@server:~$ nost list</text></g>
-<g id="g43" class="f l"><text x="10.0" y="95" textLength="487.2">NAME   STATE    REASON  GROUP  LAST ACTIVITY  DIR  COMMAND</text><text x="10.0" y="113" textLength="512.4">build  working  -       ci     0s ago         ~    ./build.sh</text><text x="10.0" y="131" textLength="504.0">work   idle     -       -      4s ago         ~    /bin/bash</text><text x="10.0" y="149" textLength="117.6">user@server:~$</text><rect x="136.0" y="136" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g37" class="f"><text x="10.0" y="95" textLength="117.6">user@server:~$</text><rect x="136.0" y="82" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g38" class="f l"><text x="10.0" y="77" textLength="495.6">[nost] detached from 'work'; come back with: nost open work</text></g>
+<g id="g39" class="f"><text x="10.0" y="95" textLength="151.2">user@server:~$ nos</text><rect x="161.2" y="82" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g40" class="f"><text x="10.0" y="95" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="82" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g41" class="f"><text x="10.0" y="95" textLength="193.2">user@server:~$ nost lis</text><rect x="203.2" y="82" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g42" class="f"><rect x="211.6" y="82" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g43" class="f l"><text x="10.0" y="95" textLength="201.6">user@server:~$ nost list</text></g>
+<g id="g44" class="f l"><text x="10.0" y="113" textLength="487.2">NAME   STATE    REASON  GROUP  LAST ACTIVITY  DIR  COMMAND</text><text x="10.0" y="131" textLength="512.4">build  working  -       ci     1s ago         ~    ./build.sh</text><text x="10.0" y="149" textLength="504.0">work   idle     -       -      5s ago         ~    /bin/bash</text><text x="10.0" y="167" textLength="117.6">user@server:~$</text><rect x="136.0" y="154" width="8.4" height="18" fill="#d8dee980"/></g>
 </svg>

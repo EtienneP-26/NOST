@@ -1,29 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
 <style>
 text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
-.f{visibility:hidden;animation:9.17s step-end infinite}
+.f{visibility:hidden;animation:9.18s step-end infinite}
 .l{visibility:visible}
-@keyframes k0{0.000%{visibility:visible}9.625%,100%{visibility:hidden}}#g0{animation-name:k0}
-@keyframes k1{0%{visibility:hidden}9.625%{visibility:visible}10.497%,100%{visibility:hidden}}#g1{animation-name:k1}
-@keyframes k2{0%{visibility:hidden}10.497%{visibility:visible}11.805%,100%{visibility:hidden}}#g2{animation-name:k2}
-@keyframes k3{0%{visibility:hidden}11.805%{visibility:visible}12.688%,100%{visibility:hidden}}#g3{animation-name:k3}
-@keyframes k4{0%{visibility:hidden}12.688%{visibility:visible}13.996%,100%{visibility:hidden}}#g4{animation-name:k4}
-@keyframes k5{0%{visibility:hidden}13.996%{visibility:visible}14.421%,100%{visibility:hidden}}#g5{animation-name:k5}
-@keyframes k6{0%{visibility:hidden}14.421%{visibility:visible}18.269%,100%{visibility:hidden}}#g6{animation-name:k6}
-@keyframes k7{0%{visibility:hidden}18.269%{visibility:visible}35.949%,100%{visibility:hidden}}#g7{animation-name:k7}
-@keyframes k8{0%{visibility:hidden}35.949%{visibility:visible}36.821%,100%{visibility:hidden}}#g8{animation-name:k8}
-@keyframes k9{0%{visibility:hidden}36.821%{visibility:visible}38.129%,100%{visibility:hidden}}#g9{animation-name:k9}
-@keyframes k10{0%{visibility:hidden}38.129%{visibility:visible}39.012%,100%{visibility:hidden}}#g10{animation-name:k10}
-@keyframes k11{0%{visibility:hidden}39.012%{visibility:visible}39.448%,100%{visibility:hidden}}#g11{animation-name:k11}
-@keyframes k12{0%{visibility:hidden}39.448%{visibility:visible}43.176%,100%{visibility:hidden}}#g12{animation-name:k12}
-@keyframes k13{0%{visibility:hidden}39.448%{visibility:visible}100%{visibility:visible}}#g13{animation-name:k13}
-@keyframes k14{0%{visibility:hidden}43.176%{visibility:visible}60.944%,100%{visibility:hidden}}#g14{animation-name:k14}
-@keyframes k15{0%{visibility:hidden}60.944%{visibility:visible}61.816%,100%{visibility:hidden}}#g15{animation-name:k15}
-@keyframes k16{0%{visibility:hidden}61.816%{visibility:visible}63.124%,100%{visibility:hidden}}#g16{animation-name:k16}
-@keyframes k17{0%{visibility:hidden}63.124%{visibility:visible}63.571%,100%{visibility:hidden}}#g17{animation-name:k17}
-@keyframes k18{0%{visibility:hidden}63.571%{visibility:visible}67.299%,100%{visibility:hidden}}#g18{animation-name:k18}
-@keyframes k19{0%{visibility:hidden}63.571%{visibility:visible}100%{visibility:visible}}#g19{animation-name:k19}
-@keyframes k20{0%{visibility:hidden}67.299%{visibility:visible}100%{visibility:visible}}#g20{animation-name:k20}
+@keyframes k0{0.000%{visibility:visible}9.685%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}9.685%{visibility:visible}10.557%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}10.557%{visibility:visible}11.864%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}11.864%{visibility:visible}12.746%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}12.746%{visibility:visible}14.054%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}14.054%{visibility:visible}14.490%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}14.490%{visibility:visible}18.248%,100%{visibility:hidden}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}18.248%{visibility:visible}35.538%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}35.538%{visibility:visible}36.845%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}36.845%{visibility:visible}37.727%,100%{visibility:hidden}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}37.727%{visibility:visible}39.035%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}39.035%{visibility:visible}39.471%,100%{visibility:hidden}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}39.471%{visibility:visible}43.207%,100%{visibility:hidden}}#g12{animation-name:k12}
+@keyframes k13{0%{visibility:hidden}39.471%{visibility:visible}100%{visibility:visible}}#g13{animation-name:k13}
+@keyframes k14{0%{visibility:hidden}43.207%{visibility:visible}60.954%,100%{visibility:hidden}}#g14{animation-name:k14}
+@keyframes k15{0%{visibility:hidden}43.207%{visibility:visible}100%{visibility:visible}}#g15{animation-name:k15}
+@keyframes k16{0%{visibility:hidden}60.954%{visibility:visible}61.837%,100%{visibility:hidden}}#g16{animation-name:k16}
+@keyframes k17{0%{visibility:hidden}61.837%{visibility:visible}63.144%,100%{visibility:hidden}}#g17{animation-name:k17}
+@keyframes k18{0%{visibility:hidden}63.144%{visibility:visible}63.591%,100%{visibility:hidden}}#g18{animation-name:k18}
+@keyframes k19{0%{visibility:hidden}63.591%{visibility:visible}67.317%,100%{visibility:hidden}}#g19{animation-name:k19}
+@keyframes k20{0%{visibility:hidden}63.591%{visibility:visible}100%{visibility:visible}}#g20{animation-name:k20}
+@keyframes k21{0%{visibility:hidden}67.317%{visibility:visible}100%{visibility:visible}}#g21{animation-name:k21}
 @media (prefers-reduced-motion:reduce){.f{animation:none!important}}
 </style>
 <rect width="692" height="416" rx="8" fill="#16181d"/>
@@ -35,17 +36,18 @@ text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8
 <g id="g5" class="f"><text x="10.0" y="23" textLength="226.8">user@server:~$ nost new wor</text><rect x="236.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g6" class="f"><text x="10.0" y="23" textLength="235.2">user@server:~$ nost new work</text><rect x="245.2" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g7" class="f"><text x="10.0" y="23" textLength="117.6">user@server:~$</text><rect x="136.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g8" class="f"><text x="10.0" y="23" textLength="151.2">user@server:~$ nos</text><rect x="161.2" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g8" class="f"><text x="10.0" y="23" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g9" class="f"><text x="10.0" y="23" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g10" class="f"><text x="10.0" y="23" textLength="193.2">user@server:~$ nost det</text><rect x="203.2" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g10" class="f"><text x="10.0" y="23" textLength="184.8">user@server:~$ nost de</text><rect x="194.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g11" class="f"><text x="10.0" y="23" textLength="210.0">user@server:~$ nost detac</text><rect x="220.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g12" class="f"><rect x="228.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g13" class="f l"><text x="10.0" y="23" textLength="218.4">user@server:~$ nost detach</text></g>
-<g id="g14" class="f"><text x="10.0" y="41" textLength="117.6">user@server:~$</text><rect x="136.0" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g15" class="f"><text x="10.0" y="41" textLength="151.2">user@server:~$ nos</text><rect x="161.2" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g16" class="f"><text x="10.0" y="41" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g17" class="f"><text x="10.0" y="41" textLength="193.2">user@server:~$ nost lis</text><rect x="203.2" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g18" class="f"><rect x="211.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g19" class="f l"><text x="10.0" y="41" textLength="201.6">user@server:~$ nost list</text></g>
-<g id="g20" class="f l"><text x="10.0" y="59" textLength="462.0">NAME  STATE  REASON  GROUP  LAST ACTIVITY  DIR  COMMAND</text><text x="10.0" y="77" textLength="478.8">work  idle   -       -      2s ago         ~    /bin/bash</text><text x="10.0" y="95" textLength="117.6">user@server:~$</text><rect x="136.0" y="82" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g14" class="f"><text x="10.0" y="59" textLength="117.6">user@server:~$</text><rect x="136.0" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g15" class="f l"><text x="10.0" y="41" textLength="495.6">[nost] detached from 'work'; come back with: nost open work</text></g>
+<g id="g16" class="f"><text x="10.0" y="59" textLength="151.2">user@server:~$ nos</text><rect x="161.2" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g17" class="f"><text x="10.0" y="59" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g18" class="f"><text x="10.0" y="59" textLength="193.2">user@server:~$ nost lis</text><rect x="203.2" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g19" class="f"><rect x="211.6" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g20" class="f l"><text x="10.0" y="59" textLength="201.6">user@server:~$ nost list</text></g>
+<g id="g21" class="f l"><text x="10.0" y="77" textLength="462.0">NAME  STATE  REASON  GROUP  LAST ACTIVITY  DIR  COMMAND</text><text x="10.0" y="95" textLength="478.8">work  idle   -       -      2s ago         ~    /bin/bash</text><text x="10.0" y="113" textLength="117.6">user@server:~$</text><rect x="136.0" y="100" width="8.4" height="18" fill="#d8dee980"/></g>
 </svg>

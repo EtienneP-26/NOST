@@ -1,62 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
 <style>
 text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
-.f{visibility:hidden;animation:21.13s step-end infinite}
+.f{visibility:hidden;animation:21.14s step-end infinite}
 .l{visibility:visible}
-@keyframes k0{0.000%{visibility:visible}4.206%,100%{visibility:hidden}}#g0{animation-name:k0}
-@keyframes k1{0%{visibility:hidden}4.206%{visibility:visible}4.585%,100%{visibility:hidden}}#g1{animation-name:k1}
-@keyframes k2{0%{visibility:hidden}4.585%{visibility:visible}5.153%,100%{visibility:hidden}}#g2{animation-name:k2}
-@keyframes k3{0%{visibility:hidden}5.153%{visibility:visible}5.531%,100%{visibility:hidden}}#g3{animation-name:k3}
-@keyframes k4{0%{visibility:hidden}5.531%{visibility:visible}6.104%,100%{visibility:hidden}}#g4{animation-name:k4}
-@keyframes k5{0%{visibility:hidden}6.104%{visibility:visible}6.293%,100%{visibility:hidden}}#g5{animation-name:k5}
-@keyframes k6{0%{visibility:hidden}6.293%{visibility:visible}7.921%,100%{visibility:hidden}}#g6{animation-name:k6}
-@keyframes k7{0%{visibility:hidden}7.921%{visibility:visible}15.435%,100%{visibility:hidden}}#g7{animation-name:k7}
-@keyframes k8{0%{visibility:hidden}15.435%{visibility:visible}16.003%,100%{visibility:hidden}}#g8{animation-name:k8}
-@keyframes k9{0%{visibility:hidden}16.003%{visibility:visible}16.381%,100%{visibility:hidden}}#g9{animation-name:k9}
-@keyframes k10{0%{visibility:hidden}16.381%{visibility:visible}16.949%,100%{visibility:hidden}}#g10{animation-name:k10}
-@keyframes k11{0%{visibility:hidden}16.949%{visibility:visible}17.328%,100%{visibility:hidden}}#g11{animation-name:k11}
-@keyframes k12{0%{visibility:hidden}17.328%{visibility:visible}18.955%,100%{visibility:hidden}}#g12{animation-name:k12}
-@keyframes k13{0%{visibility:hidden}17.328%{visibility:visible}85.450%,100%{visibility:hidden}}#g13{animation-name:k13}
-@keyframes k14{0%{visibility:hidden}18.955%{visibility:visible}22.277%,100%{visibility:hidden}}#g14{animation-name:k14}
-@keyframes k15{0%{visibility:hidden}18.955%{visibility:visible}85.450%,100%{visibility:hidden}}#g15{animation-name:k15}
-@keyframes k16{0%{visibility:hidden}22.277%{visibility:visible}25.603%,100%{visibility:hidden}}#g16{animation-name:k16}
-@keyframes k17{0%{visibility:hidden}22.277%{visibility:visible}85.450%,100%{visibility:hidden}}#g17{animation-name:k17}
-@keyframes k18{0%{visibility:hidden}25.603%{visibility:visible}28.925%,100%{visibility:hidden}}#g18{animation-name:k18}
-@keyframes k19{0%{visibility:hidden}25.603%{visibility:visible}85.450%,100%{visibility:hidden}}#g19{animation-name:k19}
-@keyframes k20{0%{visibility:hidden}28.925%{visibility:visible}32.251%,100%{visibility:hidden}}#g20{animation-name:k20}
-@keyframes k21{0%{visibility:hidden}28.925%{visibility:visible}85.450%,100%{visibility:hidden}}#g21{animation-name:k21}
-@keyframes k22{0%{visibility:hidden}32.251%{visibility:visible}34.806%,100%{visibility:hidden}}#g22{animation-name:k22}
-@keyframes k23{0%{visibility:hidden}32.251%{visibility:visible}85.450%,100%{visibility:hidden}}#g23{animation-name:k23}
-@keyframes k24{0%{visibility:hidden}34.806%{visibility:visible}41.104%,100%{visibility:hidden}}#g24{animation-name:k24}
-@keyframes k25{0%{visibility:hidden}41.104%{visibility:visible}41.483%,100%{visibility:hidden}}#g25{animation-name:k25}
-@keyframes k26{0%{visibility:hidden}41.483%{visibility:visible}42.051%,100%{visibility:hidden}}#g26{animation-name:k26}
-@keyframes k27{0%{visibility:hidden}42.051%{visibility:visible}42.240%,100%{visibility:hidden}}#g27{animation-name:k27}
-@keyframes k28{0%{visibility:hidden}42.240%{visibility:visible}43.858%,100%{visibility:hidden}}#g28{animation-name:k28}
-@keyframes k29{0%{visibility:hidden}42.240%{visibility:visible}62.378%,100%{visibility:hidden}}#g29{animation-name:k29}
-@keyframes k30{0%{visibility:hidden}43.858%{visibility:visible}58.489%,100%{visibility:hidden}}#g30{animation-name:k30}
-@keyframes k31{0%{visibility:hidden}43.858%{visibility:visible}62.378%,100%{visibility:hidden}}#g31{animation-name:k31}
-@keyframes k32{0%{visibility:hidden}58.489%{visibility:visible}59.056%,100%{visibility:hidden}}#g32{animation-name:k32}
-@keyframes k33{0%{visibility:hidden}59.056%{visibility:visible}59.435%,100%{visibility:hidden}}#g33{animation-name:k33}
-@keyframes k34{0%{visibility:hidden}59.435%{visibility:visible}60.003%,100%{visibility:hidden}}#g34{animation-name:k34}
-@keyframes k35{0%{visibility:hidden}60.003%{visibility:visible}60.386%,100%{visibility:hidden}}#g35{animation-name:k35}
-@keyframes k36{0%{visibility:hidden}60.386%{visibility:visible}60.765%,100%{visibility:hidden}}#g36{animation-name:k36}
-@keyframes k37{0%{visibility:hidden}60.765%{visibility:visible}62.378%,100%{visibility:hidden}}#g37{animation-name:k37}
-@keyframes k38{0%{visibility:hidden}62.378%{visibility:visible}65.496%,100%{visibility:hidden}}#g38{animation-name:k38}
-@keyframes k39{0%{visibility:hidden}62.378%{visibility:visible}85.450%,100%{visibility:hidden}}#g39{animation-name:k39}
-@keyframes k40{0%{visibility:hidden}65.496%{visibility:visible}68.818%,100%{visibility:hidden}}#g40{animation-name:k40}
-@keyframes k41{0%{visibility:hidden}65.496%{visibility:visible}85.450%,100%{visibility:hidden}}#g41{animation-name:k41}
-@keyframes k42{0%{visibility:hidden}68.818%{visibility:visible}72.140%,100%{visibility:hidden}}#g42{animation-name:k42}
-@keyframes k43{0%{visibility:hidden}68.818%{visibility:visible}85.450%,100%{visibility:hidden}}#g43{animation-name:k43}
-@keyframes k44{0%{visibility:hidden}72.140%{visibility:visible}75.466%,100%{visibility:hidden}}#g44{animation-name:k44}
-@keyframes k45{0%{visibility:hidden}72.140%{visibility:visible}85.450%,100%{visibility:hidden}}#g45{animation-name:k45}
-@keyframes k46{0%{visibility:hidden}75.466%{visibility:visible}78.797%,100%{visibility:hidden}}#g46{animation-name:k46}
-@keyframes k47{0%{visibility:hidden}75.466%{visibility:visible}85.450%,100%{visibility:hidden}}#g47{animation-name:k47}
-@keyframes k48{0%{visibility:hidden}78.797%{visibility:visible}82.119%,100%{visibility:hidden}}#g48{animation-name:k48}
-@keyframes k49{0%{visibility:hidden}78.797%{visibility:visible}85.450%,100%{visibility:hidden}}#g49{animation-name:k49}
-@keyframes k50{0%{visibility:hidden}82.119%{visibility:visible}85.450%,100%{visibility:hidden}}#g50{animation-name:k50}
-@keyframes k51{0%{visibility:hidden}82.119%{visibility:visible}85.805%,100%{visibility:hidden}}#g51{animation-name:k51}
-@keyframes k52{0%{visibility:hidden}85.450%{visibility:visible}100%{visibility:visible}}#g52{animation-name:k52}
-@keyframes k53{0%{visibility:hidden}85.805%{visibility:visible}100%{visibility:visible}}#g53{animation-name:k53}
+@keyframes k0{0.000%{visibility:visible}4.205%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}4.205%{visibility:visible}4.588%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}4.588%{visibility:visible}5.155%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}5.155%{visibility:visible}5.534%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}5.534%{visibility:visible}6.106%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}6.106%{visibility:visible}6.295%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}6.295%{visibility:visible}7.927%,100%{visibility:hidden}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}7.927%{visibility:visible}15.438%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}15.438%{visibility:visible}16.005%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}16.005%{visibility:visible}16.388%,100%{visibility:hidden}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}16.388%{visibility:visible}16.961%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}16.961%{visibility:visible}17.339%,100%{visibility:hidden}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}17.339%{visibility:visible}18.971%,100%{visibility:hidden}}#g12{animation-name:k12}
+@keyframes k13{0%{visibility:hidden}17.339%{visibility:visible}85.475%,100%{visibility:hidden}}#g13{animation-name:k13}
+@keyframes k14{0%{visibility:hidden}18.971%{visibility:visible}22.296%,100%{visibility:hidden}}#g14{animation-name:k14}
+@keyframes k15{0%{visibility:hidden}18.971%{visibility:visible}85.475%,100%{visibility:hidden}}#g15{animation-name:k15}
+@keyframes k16{0%{visibility:hidden}22.296%{visibility:visible}25.621%,100%{visibility:hidden}}#g16{animation-name:k16}
+@keyframes k17{0%{visibility:hidden}22.296%{visibility:visible}85.475%,100%{visibility:hidden}}#g17{animation-name:k17}
+@keyframes k18{0%{visibility:hidden}25.621%{visibility:visible}28.946%,100%{visibility:hidden}}#g18{animation-name:k18}
+@keyframes k19{0%{visibility:hidden}25.621%{visibility:visible}85.475%,100%{visibility:hidden}}#g19{animation-name:k19}
+@keyframes k20{0%{visibility:hidden}28.946%{visibility:visible}32.271%,100%{visibility:hidden}}#g20{animation-name:k20}
+@keyframes k21{0%{visibility:hidden}28.946%{visibility:visible}85.475%,100%{visibility:hidden}}#g21{animation-name:k21}
+@keyframes k22{0%{visibility:hidden}32.271%{visibility:visible}34.820%,100%{visibility:hidden}}#g22{animation-name:k22}
+@keyframes k23{0%{visibility:hidden}32.271%{visibility:visible}85.475%,100%{visibility:hidden}}#g23{animation-name:k23}
+@keyframes k24{0%{visibility:hidden}34.820%{visibility:visible}41.115%,100%{visibility:hidden}}#g24{animation-name:k24}
+@keyframes k25{0%{visibility:hidden}34.820%{visibility:visible}62.394%,100%{visibility:hidden}}#g25{animation-name:k25}
+@keyframes k26{0%{visibility:hidden}41.115%{visibility:visible}41.498%,100%{visibility:hidden}}#g26{animation-name:k26}
+@keyframes k27{0%{visibility:hidden}41.498%{visibility:visible}42.066%,100%{visibility:hidden}}#g27{animation-name:k27}
+@keyframes k28{0%{visibility:hidden}42.066%{visibility:visible}42.260%,100%{visibility:hidden}}#g28{animation-name:k28}
+@keyframes k29{0%{visibility:hidden}42.260%{visibility:visible}43.877%,100%{visibility:hidden}}#g29{animation-name:k29}
+@keyframes k30{0%{visibility:hidden}42.260%{visibility:visible}62.394%,100%{visibility:hidden}}#g30{animation-name:k30}
+@keyframes k31{0%{visibility:hidden}43.877%{visibility:visible}58.502%,100%{visibility:hidden}}#g31{animation-name:k31}
+@keyframes k32{0%{visibility:hidden}43.877%{visibility:visible}62.394%,100%{visibility:hidden}}#g32{animation-name:k32}
+@keyframes k33{0%{visibility:hidden}58.502%{visibility:visible}59.069%,100%{visibility:hidden}}#g33{animation-name:k33}
+@keyframes k34{0%{visibility:hidden}59.069%{visibility:visible}59.448%,100%{visibility:hidden}}#g34{animation-name:k34}
+@keyframes k35{0%{visibility:hidden}59.448%{visibility:visible}60.020%,100%{visibility:hidden}}#g35{animation-name:k35}
+@keyframes k36{0%{visibility:hidden}60.020%{visibility:visible}60.398%,100%{visibility:hidden}}#g36{animation-name:k36}
+@keyframes k37{0%{visibility:hidden}60.398%{visibility:visible}60.777%,100%{visibility:hidden}}#g37{animation-name:k37}
+@keyframes k38{0%{visibility:hidden}60.777%{visibility:visible}62.394%,100%{visibility:hidden}}#g38{animation-name:k38}
+@keyframes k39{0%{visibility:hidden}62.394%{visibility:visible}65.521%,100%{visibility:hidden}}#g39{animation-name:k39}
+@keyframes k40{0%{visibility:hidden}62.394%{visibility:visible}85.475%,100%{visibility:hidden}}#g40{animation-name:k40}
+@keyframes k41{0%{visibility:hidden}65.521%{visibility:visible}68.845%,100%{visibility:hidden}}#g41{animation-name:k41}
+@keyframes k42{0%{visibility:hidden}65.521%{visibility:visible}85.475%,100%{visibility:hidden}}#g42{animation-name:k42}
+@keyframes k43{0%{visibility:hidden}68.845%{visibility:visible}72.170%,100%{visibility:hidden}}#g43{animation-name:k43}
+@keyframes k44{0%{visibility:hidden}68.845%{visibility:visible}85.475%,100%{visibility:hidden}}#g44{animation-name:k44}
+@keyframes k45{0%{visibility:hidden}72.170%{visibility:visible}75.495%,100%{visibility:hidden}}#g45{animation-name:k45}
+@keyframes k46{0%{visibility:hidden}72.170%{visibility:visible}85.475%,100%{visibility:hidden}}#g46{animation-name:k46}
+@keyframes k47{0%{visibility:hidden}75.495%{visibility:visible}78.820%,100%{visibility:hidden}}#g47{animation-name:k47}
+@keyframes k48{0%{visibility:hidden}75.495%{visibility:visible}85.475%,100%{visibility:hidden}}#g48{animation-name:k48}
+@keyframes k49{0%{visibility:hidden}78.820%{visibility:visible}82.145%,100%{visibility:hidden}}#g49{animation-name:k49}
+@keyframes k50{0%{visibility:hidden}78.820%{visibility:visible}85.475%,100%{visibility:hidden}}#g50{animation-name:k50}
+@keyframes k51{0%{visibility:hidden}82.145%{visibility:visible}85.475%,100%{visibility:hidden}}#g51{animation-name:k51}
+@keyframes k52{0%{visibility:hidden}82.145%{visibility:visible}85.811%,100%{visibility:hidden}}#g52{animation-name:k52}
+@keyframes k53{0%{visibility:hidden}85.475%{visibility:visible}85.811%,100%{visibility:hidden}}#g53{animation-name:k53}
+@keyframes k54{0%{visibility:hidden}85.811%{visibility:visible}100%{visibility:visible}}#g54{animation-name:k54}
 @media (prefers-reduced-motion:reduce){.f{animation:none!important}}
 </style>
 <rect width="692" height="416" rx="8" fill="#16181d"/>
@@ -84,34 +85,35 @@ text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8
 <g id="g21" class="f"><text x="10.0" y="95" textLength="193.2">installing package 4/30</text></g>
 <g id="g22" class="f"><rect x="10.0" y="118" width="8.4" height="18" fill="#d8dee980"/></g>
 <g id="g23" class="f"><text x="10.0" y="113" textLength="193.2">installing package 5/30</text></g>
-<g id="g24" class="f"><text x="10.0" y="131" textLength="117.6">user@server:~$</text><rect x="136.0" y="118" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g25" class="f"><text x="10.0" y="131" textLength="151.2">user@server:~$ nos</text><rect x="161.2" y="118" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g26" class="f"><text x="10.0" y="131" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="118" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g27" class="f"><text x="10.0" y="131" textLength="193.2">user@server:~$ nost lis</text><rect x="203.2" y="118" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g28" class="f"><rect x="211.6" y="118" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g29" class="f"><text x="10.0" y="131" textLength="201.6">user@server:~$ nost list</text></g>
-<g id="g30" class="f"><text x="10.0" y="185" textLength="117.6">user@server:~$</text><rect x="136.0" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g31" class="f"><text x="10.0" y="149" textLength="478.8">NAME  STATE    REASON  GROUP  LAST ACTIVITY  DIR  COMMAND</text><text x="10.0" y="167" textLength="495.6">work  working  -       -      1s ago         ~    /bin/bash</text></g>
-<g id="g32" class="f"><text x="10.0" y="185" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g33" class="f"><text x="10.0" y="185" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g34" class="f"><text x="10.0" y="185" textLength="184.8">user@server:~$ nost op</text><rect x="194.8" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g35" class="f"><text x="10.0" y="185" textLength="201.6">user@server:~$ nost open</text><rect x="220.0" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g36" class="f"><text x="10.0" y="185" textLength="226.8">user@server:~$ nost open wo</text><rect x="236.8" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g37" class="f"><text x="10.0" y="185" textLength="243.6">user@server:~$ nost open work</text><rect x="253.6" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g38" class="f"><rect x="10.0" y="280" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g39" class="f"><text x="10.0" y="131" textLength="193.2">installing package 6/30</text><text x="10.0" y="149" textLength="193.2">installing package 7/30</text><text x="10.0" y="167" textLength="193.2">installing package 8/30</text><text x="10.0" y="185" textLength="193.2">installing package 9/30</text><text x="10.0" y="203" textLength="201.6">installing package 10/30</text><text x="10.0" y="221" textLength="201.6">installing package 11/30</text><text x="10.0" y="239" textLength="201.6">installing package 12/30</text><text x="10.0" y="257" textLength="201.6">installing package 13/30</text><text x="10.0" y="275" textLength="201.6">installing package 14/30</text></g>
-<g id="g40" class="f"><rect x="10.0" y="298" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g41" class="f"><text x="10.0" y="293" textLength="201.6">installing package 15/30</text></g>
-<g id="g42" class="f"><rect x="10.0" y="316" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g43" class="f"><text x="10.0" y="311" textLength="201.6">installing package 16/30</text></g>
-<g id="g44" class="f"><rect x="10.0" y="334" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g45" class="f"><text x="10.0" y="329" textLength="201.6">installing package 17/30</text></g>
-<g id="g46" class="f"><rect x="10.0" y="352" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g47" class="f"><text x="10.0" y="347" textLength="201.6">installing package 18/30</text></g>
-<g id="g48" class="f"><rect x="10.0" y="370" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g49" class="f"><text x="10.0" y="365" textLength="201.6">installing package 19/30</text></g>
-<g id="g50" class="f"><text x="10.0" y="383" textLength="201.6">installing package 20/30</text></g>
-<g id="g51" class="f"><rect x="10.0" y="388" width="8.4" height="18" fill="#d8dee980"/></g>
-<g id="g52" class="f l"><text x="10.0" y="23" textLength="193.2">installing package 1/30</text><text x="10.0" y="41" textLength="193.2">installing package 2/30</text><text x="10.0" y="59" textLength="193.2">installing package 3/30</text><text x="10.0" y="77" textLength="193.2">installing package 4/30</text><text x="10.0" y="95" textLength="193.2">installing package 5/30</text><text x="10.0" y="113" textLength="193.2">installing package 6/30</text><text x="10.0" y="131" textLength="193.2">installing package 7/30</text><text x="10.0" y="149" textLength="193.2">installing package 8/30</text><text x="10.0" y="167" textLength="193.2">installing package 9/30</text><text x="10.0" y="185" textLength="201.6">installing package 10/30</text><text x="10.0" y="203" textLength="201.6">installing package 11/30</text><text x="10.0" y="221" textLength="201.6">installing package 12/30</text><text x="10.0" y="239" textLength="201.6">installing package 13/30</text><text x="10.0" y="257" textLength="201.6">installing package 14/30</text><text x="10.0" y="275" textLength="201.6">installing package 15/30</text><text x="10.0" y="293" textLength="201.6">installing package 16/30</text><text x="10.0" y="311" textLength="201.6">installing package 17/30</text><text x="10.0" y="329" textLength="201.6">installing package 18/30</text><text x="10.0" y="347" textLength="201.6">installing package 19/30</text><text x="10.0" y="365" textLength="201.6">installing package 20/30</text><text x="10.0" y="383" textLength="201.6">installing package 21/30</text></g>
-<g id="g53" class="f l"><text x="10.0" y="401" textLength="117.6">user@server:~$</text><rect x="136.0" y="388" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g24" class="f"><text x="10.0" y="149" textLength="117.6">user@server:~$</text><rect x="136.0" y="136" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g25" class="f"><text x="10.0" y="131" textLength="495.6">[nost] detached from 'work'; come back with: nost open work</text></g>
+<g id="g26" class="f"><text x="10.0" y="149" textLength="151.2">user@server:~$ nos</text><rect x="161.2" y="136" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g27" class="f"><text x="10.0" y="149" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="136" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g28" class="f"><text x="10.0" y="149" textLength="193.2">user@server:~$ nost lis</text><rect x="203.2" y="136" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g29" class="f"><rect x="211.6" y="136" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g30" class="f"><text x="10.0" y="149" textLength="201.6">user@server:~$ nost list</text></g>
+<g id="g31" class="f"><text x="10.0" y="203" textLength="117.6">user@server:~$</text><rect x="136.0" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g32" class="f"><text x="10.0" y="167" textLength="478.8">NAME  STATE    REASON  GROUP  LAST ACTIVITY  DIR  COMMAND</text><text x="10.0" y="185" textLength="495.6">work  working  -       -      0s ago         ~    /bin/bash</text></g>
+<g id="g33" class="f"><text x="10.0" y="203" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g34" class="f"><text x="10.0" y="203" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g35" class="f"><text x="10.0" y="203" textLength="184.8">user@server:~$ nost op</text><rect x="194.8" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g36" class="f"><text x="10.0" y="203" textLength="201.6">user@server:~$ nost open</text><rect x="220.0" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g37" class="f"><text x="10.0" y="203" textLength="226.8">user@server:~$ nost open wo</text><rect x="236.8" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g38" class="f"><text x="10.0" y="203" textLength="243.6">user@server:~$ nost open work</text><rect x="253.6" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g39" class="f"><rect x="10.0" y="280" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g40" class="f"><text x="10.0" y="131" textLength="193.2">installing package 6/30</text><text x="10.0" y="149" textLength="193.2">installing package 7/30</text><text x="10.0" y="167" textLength="193.2">installing package 8/30</text><text x="10.0" y="185" textLength="193.2">installing package 9/30</text><text x="10.0" y="203" textLength="201.6">installing package 10/30</text><text x="10.0" y="221" textLength="201.6">installing package 11/30</text><text x="10.0" y="239" textLength="201.6">installing package 12/30</text><text x="10.0" y="257" textLength="201.6">installing package 13/30</text><text x="10.0" y="275" textLength="201.6">installing package 14/30</text></g>
+<g id="g41" class="f"><rect x="10.0" y="298" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g42" class="f"><text x="10.0" y="293" textLength="201.6">installing package 15/30</text></g>
+<g id="g43" class="f"><rect x="10.0" y="316" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g44" class="f"><text x="10.0" y="311" textLength="201.6">installing package 16/30</text></g>
+<g id="g45" class="f"><rect x="10.0" y="334" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g46" class="f"><text x="10.0" y="329" textLength="201.6">installing package 17/30</text></g>
+<g id="g47" class="f"><rect x="10.0" y="352" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g48" class="f"><text x="10.0" y="347" textLength="201.6">installing package 18/30</text></g>
+<g id="g49" class="f"><rect x="10.0" y="370" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g50" class="f"><text x="10.0" y="365" textLength="201.6">installing package 19/30</text></g>
+<g id="g51" class="f"><text x="10.0" y="383" textLength="201.6">installing package 20/30</text></g>
+<g id="g52" class="f"><rect x="10.0" y="388" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g53" class="f"><text x="10.0" y="23" textLength="193.2">installing package 1/30</text><text x="10.0" y="41" textLength="193.2">installing package 2/30</text><text x="10.0" y="59" textLength="193.2">installing package 3/30</text><text x="10.0" y="77" textLength="193.2">installing package 4/30</text><text x="10.0" y="95" textLength="193.2">installing package 5/30</text><text x="10.0" y="113" textLength="193.2">installing package 6/30</text><text x="10.0" y="131" textLength="193.2">installing package 7/30</text><text x="10.0" y="149" textLength="193.2">installing package 8/30</text><text x="10.0" y="167" textLength="193.2">installing package 9/30</text><text x="10.0" y="185" textLength="201.6">installing package 10/30</text><text x="10.0" y="203" textLength="201.6">installing package 11/30</text><text x="10.0" y="221" textLength="201.6">installing package 12/30</text><text x="10.0" y="239" textLength="201.6">installing package 13/30</text><text x="10.0" y="257" textLength="201.6">installing package 14/30</text><text x="10.0" y="275" textLength="201.6">installing package 15/30</text><text x="10.0" y="293" textLength="201.6">installing package 16/30</text><text x="10.0" y="311" textLength="201.6">installing package 17/30</text><text x="10.0" y="329" textLength="201.6">installing package 18/30</text><text x="10.0" y="347" textLength="201.6">installing package 19/30</text><text x="10.0" y="365" textLength="201.6">installing package 20/30</text><text x="10.0" y="383" textLength="201.6">installing package 21/30</text></g>
+<g id="g54" class="f l"><text x="10.0" y="23" textLength="193.2">installing package 2/30</text><text x="10.0" y="41" textLength="193.2">installing package 3/30</text><text x="10.0" y="59" textLength="193.2">installing package 4/30</text><text x="10.0" y="77" textLength="193.2">installing package 5/30</text><text x="10.0" y="95" textLength="193.2">installing package 6/30</text><text x="10.0" y="113" textLength="193.2">installing package 7/30</text><text x="10.0" y="131" textLength="193.2">installing package 8/30</text><text x="10.0" y="149" textLength="193.2">installing package 9/30</text><text x="10.0" y="167" textLength="201.6">installing package 10/30</text><text x="10.0" y="185" textLength="201.6">installing package 11/30</text><text x="10.0" y="203" textLength="201.6">installing package 12/30</text><text x="10.0" y="221" textLength="201.6">installing package 13/30</text><text x="10.0" y="239" textLength="201.6">installing package 14/30</text><text x="10.0" y="257" textLength="201.6">installing package 15/30</text><text x="10.0" y="275" textLength="201.6">installing package 16/30</text><text x="10.0" y="293" textLength="201.6">installing package 17/30</text><text x="10.0" y="311" textLength="201.6">installing package 18/30</text><text x="10.0" y="329" textLength="201.6">installing package 19/30</text><text x="10.0" y="347" textLength="201.6">installing package 20/30</text><text x="10.0" y="365" textLength="201.6">installing package 21/30</text><text x="10.0" y="383" textLength="495.6">[nost] detached from 'work'; come back with: nost open work</text><text x="10.0" y="401" textLength="117.6">user@server:~$</text><rect x="136.0" y="388" width="8.4" height="18" fill="#d8dee980"/></g>
 </svg>
