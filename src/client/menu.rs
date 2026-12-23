@@ -45,6 +45,8 @@ pub struct Menu {
     page: usize,
     /// Inside a bracketed paste, which the menu ignores.
     pasting: bool,
+    /// Input that came after the key that ended the menu.
+    leftover: Vec<u8>,
     rows: u16,
     cols: u16,
 }
@@ -76,6 +78,7 @@ impl Menu {
             typed: String::new(),
             page: 0,
             pasting: false,
+            leftover: Vec::new(),
             rows,
             cols,
         }
@@ -140,10 +143,16 @@ impl Menu {
             rest = after;
             let result = self.sequence(sequence);
             if result != MenuResult::Pending {
+                self.leftover = rest.to_vec();
                 return result;
             }
         }
         MenuResult::Pending
+    }
+
+    /// Take the input typed after the menu ended, meant for the program.
+    pub fn leftover(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.leftover)
     }
 
     /// Handle one byte or one escape sequence.

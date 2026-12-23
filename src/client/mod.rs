@@ -550,7 +550,11 @@ impl View {
         };
         match menu.input(b) {
             MenuResult::Pending => screen.write(&menu.draw()),
-            MenuResult::Close => self.close_menu(screen),
+            MenuResult::Close => {
+                let typed = menu.leftover();
+                self.close_menu(screen);
+                self.forward(typed, screen);
+            }
             MenuResult::Pick(name) => {
                 self.target = Some(name);
                 self.leave(screen);
