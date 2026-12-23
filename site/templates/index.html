@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOST: persistent terminal sessions over SSH, for humans and AI agents</title>
+<meta name="description" content="Persistent terminal sessions over SSH. Native scrollback, simple copy-paste, built for humans and AI agents. Linux, one binary, no network listener.">
+<link rel="canonical" href="{{base}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NOST">
+<meta property="og:title" content="NOST: persistent terminal sessions over SSH">
+<meta property="og:description" content="Native scrollback, simple copy-paste, built for humans and AI agents.">
+<meta property="og:url" content="{{base}}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NOST: persistent terminal sessions over SSH">
+<meta name="twitter:description" content="Native scrollback, simple copy-paste, built for humans and AI agents.">
+<link rel="icon" href="{{base}}static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{base}}static/style.css">
+<script src="{{base}}static/site.js"></script>
+<script type="application/ld+json">{{jsonld}}</script>
+</head>
+<body class="landing">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="{{base}}">nost<span aria-hidden="true">_</span></a>
+  <nav aria-label="Main">
+    <a href="{{base}}docs/getting-started/">Docs</a>
+    <a href="#agents">Agents</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/EtienneP-26/NOST">GitHub</a>
+  </nav>
+  <button type="button" class="theme-toggle" aria-label="Switch between light and dark theme">Theme</button>
+</header>
+
+<main id="main">
+<section class="hero">
+  <p class="kicker">New Organisation Shell Tool · v{{version}} · Linux</p>
+  <h1>Close the laptop.<br>The session stays.</h1>
+  <p class="lead">Persistent terminal sessions over SSH. Native scrollback, simple copy-paste, built for humans and AI agents.</p>
+  <p class="actions"><a class="button" href="#install">Install</a> <a class="button quiet" href="{{base}}docs/getting-started/">Get started</a></p>
+  <a class="demo" href="{{base}}casts/hero.svg"><img src="{{base}}casts/hero.svg" width="692" height="416" alt="Recorded NOST terminal demo. Opens full size."></a>
+  <ul class="points">
+    <li>Programs keep running after you close SSH.</li>
+    <li>Several named sessions in one window.</li>
+    <li>Select, scroll and paste as in a normal terminal.</li>
+    <li>AI agents drive sessions and hand you the password prompt.</li>
+  </ul>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <p>Each session is its own process on the server. There is no daemon and no network port.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 340 470" role="img" aria-labelledby="arch-title arch-desc">
+      <title id="arch-title">NOST architecture</title>
+      <desc id="arch-desc">Your device connects over SSH to the server. There, the nost client talks through a private Unix socket to one session process per session, and each session process holds a terminal (PTY) running a program.</desc>
+      <rect class="box" x="30" y="4" width="280" height="70" rx="10"/>
+      <text class="strong" x="170" y="34">Your device</text>
+      <text class="soft" x="170" y="56">PC or phone: terminal, clipboard</text>
+      <path class="wire dashed" d="M170 74V154"/>
+      <text class="mono" x="182" y="104" text-anchor="start">SSH</text>
+      <text class="soft" x="182" y="122" text-anchor="start">may drop any time</text>
+      <rect class="zone" x="4" y="138" width="332" height="328" rx="14"/>
+      <text class="soft" x="18" y="160" text-anchor="start">Server</text>
+      <rect class="box" x="95" y="154" width="150" height="42" rx="8"/>
+      <text class="mono" x="170" y="180">nost open</text>
+      <path class="wire" d="M170 196V236M62 260V236H278V260M170 236V260"/>
+      <text class="soft" x="182" y="222" text-anchor="start">private Unix socket</text>
+      <g class="session">
+        <rect x="14" y="260" width="96" height="58" rx="8"/><rect x="122" y="260" width="96" height="58" rx="8"/><rect x="230" y="260" width="96" height="58" rx="8"/>
+      </g>
+      <text class="strong" x="62" y="286">work</text><text class="strong" x="170" y="286">build</text><text class="strong" x="278" y="286">claude</text>
+      <text class="soft" x="62" y="306">session</text><text class="soft" x="170" y="306">session</text><text class="soft" x="278" y="306">session</text>
+      <path class="wire" d="M62 318V376M170 318V376M278 318V376"/>
+      <text class="mono" x="70" y="352" text-anchor="start">PTY</text><text class="mono" x="178" y="352" text-anchor="start">PTY</text><text class="mono" x="286" y="352" text-anchor="start">PTY</text>
+      <rect class="box" x="14" y="376" width="96" height="44" rx="8"/><rect class="box" x="122" y="376" width="96" height="44" rx="8"/><rect class="box" x="230" y="376" width="96" height="44" rx="8"/>
+      <text x="62" y="403">shell</text><text x="170" y="403">program</text><text x="278" y="403">program</text>
+      <text class="soft" x="170" y="450">They keep running when you leave.</text>
+    </svg>
+  </figure>
+  <p><a href="{{base}}docs/architecture/">Read the architecture</a></p>
+</section>
+
+<section id="states">
+  <h2>Know what each session is doing</h2>
+  <p><code>nost list</code> shows one of five states. Detection is a heuristic: it can miss a prompt or see one that is not there.</p>
+  <div class="split">
+  <figure class="diagram">
+    <svg viewBox="0 0 340 330" role="img" aria-labelledby="state-title state-desc">
+      <title id="state-title">Session states</title>
+      <desc id="state-desc">A running session moves between working, waiting and idle. When its program ends it becomes done with exit code 0, or failed otherwise.</desc>
+      <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L8 4L0 8z"/></marker></defs>
+      <rect class="zone" x="4" y="4" width="332" height="196" rx="14"/>
+      <text class="soft" x="18" y="26" text-anchor="start">program running</text>
+      <g class="s-working"><rect x="115" y="40" width="110" height="42" rx="21"/><text x="170" y="66">working</text></g>
+      <g class="s-waiting"><rect x="200" y="138" width="110" height="42" rx="21"/><text x="255" y="164">waiting</text></g>
+      <g class="s-idle"><rect x="30" y="138" width="110" height="42" rx="21"/><text x="85" y="164">idle</text></g>
+      <path class="wire" marker-start="url(#arrow)" marker-end="url(#arrow)" d="M132 84L96 134"/>
+      <path class="wire" marker-start="url(#arrow)" marker-end="url(#arrow)" d="M208 84L244 134"/>
+      <path class="wire" marker-end="url(#arrow)" d="M170 200V236M85 270V236H255V270"/>
+      <text class="soft" x="182" y="222" text-anchor="start">program ends</text>
+      <g class="s-done"><rect x="30" y="272" width="110" height="42" rx="21"/><text x="85" y="298">done</text></g>
+      <g class="s-failed"><rect x="200" y="272" width="110" height="42" rx="21"/><text x="255" y="298">failed</text></g>
+    </svg>
+  </figure>
+  <dl class="states">
+    <dt class="s-working">working</dt><dd>A command is running, or there was recent output.</dd>
+    <dt class="s-waiting">waiting</dt><dd>It needs someone: a password, a handoff or a question.</dd>
+    <dt class="s-idle">idle</dt><dd>A shell at its prompt. It does not mean the last command succeeded.</dd>
+    <dt class="s-done">done</dt><dd>The program ended with code 0.</dd>
+    <dt class="s-failed">failed</dt><dd>Another exit code, or a signal.</dd>
+  </dl>
+  </div>
+</section>
+
+<section id="modes">
+  <h2>Three permission modes</h2>
+  <ul class="modes">
+    <li><h3>read-only</h3>
+      <div class="meter m1" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p><strong>Look, never type.</strong></p><p><code>open --read-only</code>, <code>read</code></p></li>
+    <li><h3>limited</h3>
+      <div class="meter m2" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p><strong>Type only what the project policy accepts.</strong></p><p>Default for <code>send</code> and <code>handoff</code></p></li>
+    <li><h3>full</h3>
+      <div class="meter m3" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p><strong>No filtering.</strong></p><p>A human in a session, or <code>--full</code>. A project can forbid <code>--full</code>.</p></li>
+  </ul>
+  <div class="note">
+    <h3>What limited is not</h3>
+    <ul>
+      <li>It is <strong>not a sandbox</strong> and not a security boundary.</li>
+      <li>It reads the text sent by <code>send</code> and <code>handoff</code>. It does not confine the programs that run.</li>
+      <li>A determined agent can get around it. Programs run with your user's full rights.</li>
+      <li><strong>No real terminal</strong> (Windows Terminal, iTerm2, Termux and others) <strong>has been tested.</strong></li>
+    </ul>
+    <p><a href="https://github.com/EtienneP-26/NOST/blob/main/SECURITY.md">Read the security notes</a></p>
+  </div>
+</section>
+
+<section id="commands">
+  <h2>Commands</h2>
+  <p>The demos are recordings of real runs. Tap one to see it full size.</p>
+  <ul class="cards">
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-new">nost new</a></h3>
+  <p>Create a session and enter it.</p>
+  <div class="cmd"><code>nost new work</code><button type="button" class="copy" aria-label="Copy the new command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/new.svg"><img src="{{base}}casts/new.svg" width="692" height="416" loading="lazy" alt="Recorded demo of new. Opens full size."></a>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-open">nost open</a></h3>
+  <p>Come back to a session.</p>
+  <div class="cmd"><code>nost open work</code><button type="button" class="copy" aria-label="Copy the open command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/open.svg"><img src="{{base}}casts/open.svg" width="692" height="416" loading="lazy" alt="Recorded demo of open. Opens full size."></a>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-list">nost list</a></h3>
+  <p>See every session, its state and why.</p>
+  <div class="cmd"><code>nost list</code><button type="button" class="copy" aria-label="Copy the list command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/list.svg"><img src="{{base}}casts/list.svg" width="692" height="416" loading="lazy" alt="Recorded demo of list. Opens full size."></a>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#keys-inside-a-session">switch</a></h3>
+  <p>Inside a session: press Ctrl+\, release, then s. The command below also switches, without nesting.</p>
+  <div class="cmd"><code>nost open build</code><button type="button" class="copy" aria-label="Copy the switch command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/switch.svg"><img src="{{base}}casts/switch.svg" width="692" height="416" loading="lazy" alt="Recorded demo of switch. Opens full size."></a>
+</li>
+<li class="card">
+  <h3><a href="{{base}}docs/commands/#nost-detach">nost detach</a></h3>
+  <p>Leave the session. It keeps running. Same as Ctrl+\ then d.</p>
+  <div class="cmd"><code>nost detach</code><button type="button" class="copy" aria-label="Copy the detach command">Copy</button></div>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-rename">nost rename</a></h3>
+  <p>Give a session a better name.</p>
+  <div class="cmd"><code>nost rename web api</code><button type="button" class="copy" aria-label="Copy the rename command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/rename.svg"><img src="{{base}}casts/rename.svg" width="692" height="416" loading="lazy" alt="Recorded demo of rename. Opens full size."></a>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-stop">nost stop</a></h3>
+  <p>Stop a session and the programs it started.</p>
+  <div class="cmd"><code>nost stop work</code><button type="button" class="copy" aria-label="Copy the stop command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/stop.svg"><img src="{{base}}casts/stop.svg" width="692" height="416" loading="lazy" alt="Recorded demo of stop. Opens full size."></a>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-copy">nost copy</a></h3>
+  <p>Send text to the clipboard of the device you are sitting at.</p>
+  <div class="cmd"><code>cat ~/.ssh/id_ed25519.pub | nost copy</code><button type="button" class="copy" aria-label="Copy the copy command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/copy.svg"><img src="{{base}}casts/copy.svg" width="692" height="416" loading="lazy" alt="Recorded demo of copy. Opens full size."></a>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-doctor">nost doctor</a></h3>
+  <p>Check the setup. The clipboard test replaces your clipboard.</p>
+  <div class="cmd"><code>nost doctor</code><button type="button" class="copy" aria-label="Copy the doctor command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/doctor.svg"><img src="{{base}}casts/doctor.svg" width="692" height="416" loading="lazy" alt="Recorded demo of doctor. Opens full size."></a>
+</li>
+<li class="card">
+  <h3><a href="{{base}}docs/commands/#nost-completions">nost completions</a></h3>
+  <p>Print shell completion for bash, zsh or fish.</p>
+  <div class="cmd"><code>nost completions bash</code><button type="button" class="copy" aria-label="Copy the completions command">Copy</button></div>
+</li>
+<li class="card">
+  <h3><a href="{{base}}docs/commands/#nost-send">nost send</a></h3>
+  <p>Type into a session, checked by the policy.</p>
+  <div class="cmd"><code>nost send build &quot;cargo test&quot; --limited</code><button type="button" class="copy" aria-label="Copy the send command">Copy</button></div>
+</li>
+<li class="card">
+  <h3><a href="{{base}}docs/commands/#nost-read">nost read</a></h3>
+  <p>Print a session as plain text.</p>
+  <div class="cmd"><code>nost read build --lines 200</code><button type="button" class="copy" aria-label="Copy the read command">Copy</button></div>
+</li>
+<li class="card">
+  <h3><a href="{{base}}docs/commands/#nost-wait">nost wait</a></h3>
+  <p>Block until a state, a line or silence.</p>
+  <div class="cmd"><code>nost wait build --state idle,waiting,done,failed --timeout 10m</code><button type="button" class="copy" aria-label="Copy the wait command">Copy</button></div>
+</li>
+<li class="card has-demo">
+  <h3><a href="{{base}}docs/commands/#nost-handoff">nost handoff</a></h3>
+  <p>Prepare a command that a human finishes, for a password or a decision.</p>
+  <div class="cmd"><code>nost handoff install --limited &quot;sudo apt install ripgrep&quot;</code><button type="button" class="copy" aria-label="Copy the handoff command">Copy</button></div>
+  <a class="demo" href="{{base}}casts/handoff.svg"><img src="{{base}}casts/handoff.svg" width="692" height="416" loading="lazy" alt="Recorded demo of handoff. Opens full size."></a>
+</li>
+<li class="card">
+  <h3><a href="{{base}}docs/commands/#nost-policy-show">nost policy show</a></h3>
+  <p>Show the rules that apply to this project.</p>
+  <div class="cmd"><code>nost policy show</code><button type="button" class="copy" aria-label="Copy the policy show command">Copy</button></div>
+</li>
+<li class="card">
+  <h3><a href="{{base}}docs/commands/#nost-agent-guide">nost agent-guide</a></h3>
+  <p>Print the full guide for AI agents.</p>
+  <div class="cmd"><code>nost agent-guide</code><button type="button" class="copy" aria-label="Copy the agent-guide command">Copy</button></div>
+</li>
+  </ul>
+</section>
+
+<section id="compare">
+  <h2>How it compares</h2>
+  <p>From each project's own README, read in December 2026. These tools change: check their pages.</p>
+  <div class="table-scroll" role="region" aria-label="Comparison table" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Tool</th><th scope="col">What it is</th><th scope="col">Choose it when</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="https://github.com/tmux/tmux">tmux</a></th><td>Terminal multiplexer: several terminals on one screen. Runs on Linux, BSD, macOS and Solaris</td><td>You want windows and panes, a system other than Linux, or a long-established tool</td></tr>
+      <tr><th scope="row"><a href="https://github.com/neurosnap/zmx">zmx</a></th><td>Attach and detach, native scrollback, restore on re-attach, send and history commands, several clients. No windows or splits. Linux and macOS</td><td>You want this on macOS too</td></tr>
+      <tr><th scope="row"><a href="https://github.com/shell-pool/shpool">shpool</a></th><td>Persistent named shell sessions that keep native scrollback and copy-paste. One client per session. Linux and macOS</td><td>You want only persistence, or its prompt prefix</td></tr>
+      <tr><th scope="row"><a href="https://github.com/martanne/abduco">abduco</a></th><td>Attach and detach, often paired with dvtm</td><td>You want a very small tool</td></tr>
+      <tr><th scope="row"><a href="https://github.com/crigler/dtach">dtach</a></th><td>Detach feature of screen, no terminal emulation</td><td>You want a very small tool that passes raw output</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>tmux is the better choice</strong> if you need panes or a status bar, work on macOS or BSD, or must use what is already installed. NOST has none of these.</p>
+  <p>What NOST adds for its use case: session states, an agent interface with <code>handoff</code> and a command filter, and <code>nost copy</code>. Scrollback and persistence alone are not new: zmx and shpool offer them too.</p>
+</section>
+
+<section id="agents" class="agents">
+  <h2>For AI agents</h2>
+  <p>Agents use <code>send</code>, <code>wait</code> and <code>read</code>. For <code>sudo</code> or a password, <code>handoff</code> prepares the command and you finish it.</p>
+  <p>Paste this into <code>CLAUDE.md</code> or <code>AGENTS.md</code>:</p>
+  <div class="block"><pre tabindex="0"><code>{{agent_block}}</code></pre><button type="button" class="copy" aria-label="Copy the block for agents">Copy</button></div>
+  <a class="demo" href="{{base}}casts/agent.svg"><img src="{{base}}casts/agent.svg" width="692" height="416" loading="lazy" alt="Recorded demo of agent commands. Opens full size."></a>
+  <p><a href="{{base}}docs/for-agents/">Read the full agent guide</a></p>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>Install it on the <strong>remote machine</strong>. Your PC or phone only needs a terminal and SSH.</p>
+  <p>Download the archive for your machine and <code>SHA256SUMS</code> from the <a href="https://github.com/EtienneP-26/NOST/releases">releases page</a>, then <a href="{{base}}docs/getting-started/#release-binary">check and install it</a>.</p>
+  <p>Or build it with Rust 1.89 or newer:</p>
+  <div class="cmd"><code>cargo install --git https://github.com/EtienneP-26/NOST</code><button type="button" class="copy" aria-label="Copy the install command">Copy</button></div>
+  <p>Then, from your PC:</p>
+  <div class="cmd"><code>ssh -t user@server nost open work</code><button type="button" class="copy" aria-label="Copy the SSH command">Copy</button></div>
+  <p>NOST is not published on crates.io. Linux only.</p>
+</section>
+</main>
+
+<footer class="site-footer">
+  <nav aria-label="Documentation">
+    <a href="{{base}}docs/getting-started/">Getting started</a>
+    <a href="{{base}}docs/concepts/">Concepts</a>
+    <a href="{{base}}docs/commands/">Commands</a>
+    <a href="{{base}}docs/ssh/">SSH</a>
+    <a href="{{base}}docs/phone/">Phone</a>
+    <a href="{{base}}docs/copy-paste/">Copy and paste</a>
+    <a href="{{base}}docs/troubleshooting/">Troubleshooting</a>
+    <a href="{{base}}docs/faq/">FAQ</a>
+    <a href="{{base}}llms.txt">llms.txt</a>
+  </nav>
+  <p>NOST v{{version}} · MIT license</p>
+</footer>
+</body>
+</html>

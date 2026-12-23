@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
+<style>
+text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
+.f{visibility:hidden;animation:7.64s step-end infinite}
+.l{visibility:visible}
+@keyframes k0{0.000%{visibility:visible}11.629%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}11.629%{visibility:visible}12.675%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}12.675%{visibility:visible}14.258%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}14.258%{visibility:visible}15.304%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}15.304%{visibility:visible}16.351%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}16.351%{visibility:visible}20.811%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}16.351%{visibility:visible}100%{visibility:visible}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}20.811%{visibility:visible}20.955%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}20.955%{visibility:visible}34.048%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}20.955%{visibility:visible}100%{visibility:visible}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}34.048%{visibility:visible}60.759%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}34.048%{visibility:visible}100%{visibility:visible}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}60.759%{visibility:visible}100%{visibility:visible}}#g12{animation-name:k12}
+@media (prefers-reduced-motion:reduce){.f{animation:none!important}}
+</style>
+<rect width="692" height="416" rx="8" fill="#16181d"/>
+<g id="g0" class="f"><text x="10.0" y="23" textLength="117.6">user@server:~$</text><rect x="136.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g1" class="f"><text x="10.0" y="23" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g2" class="f"><text x="10.0" y="23" textLength="159.6">user@server:~$ nost</text><rect x="169.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g3" class="f"><text x="10.0" y="23" textLength="184.8">user@server:~$ nost do</text><rect x="194.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g4" class="f"><text x="10.0" y="23" textLength="201.6">user@server:~$ nost doct</text><rect x="211.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g5" class="f"><rect x="228.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g6" class="f l"><text x="10.0" y="23" textLength="218.4">user@server:~$ nost doctor</text></g>
+<g id="g7" class="f"><rect x="10.0" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g8" class="f"><rect x="10.0" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g9" class="f l"><text x="10.0" y="41" textLength="142.8">✓ locale: C.UTF-8</text><text x="10.0" y="59" textLength="184.8">✓ TERM: xterm-256color</text><text x="10.0" y="77" textLength="235.2">✓ runtime directory: private</text><text x="10.0" y="95" textLength="672.0">? prefix key: ctrl-\ is also the terminal's quit key, which nost takes while att</text><text x="10.0" y="113" textLength="672.0">ached; if that or typing it is awkward (AZERTY, phone), fix: set prefix = "ctrl-</text><text x="10.0" y="131" textLength="252.0">g" under [keys] in config.toml</text><text x="10.0" y="149" textLength="571.2">? SSH: not detected (local shell, or the SSH variables were dropped)</text><text x="10.0" y="167" textLength="630.0">✓ logout survival: KillUserProcesses=no, linger on; sessions survive logout</text></g>
+<g id="g10" class="f"><rect x="10.0" y="208" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g11" class="f l"><text x="10.0" y="185" textLength="520.8">Clipboard test: your clipboard is now REPLACED by a test word.</text><text x="10.0" y="203" textLength="378.0">Paste it here, or press Enter to skip (30 s).</text></g>
+<g id="g12" class="f l"><text x="10.0" y="221" textLength="672.0">? clipboard: not confirmed, nothing pasted, the terminal does not announce OSC 5</text><text x="10.0" y="239" textLength="672.0">2; if pasting fails, enable OSC 52 clipboard writes in your terminal (in tmux: '</text><text x="10.0" y="257" textLength="210.0">set -g set-clipboard on')</text><text x="10.0" y="275" textLength="117.6">user@server:~$</text><rect x="136.0" y="262" width="8.4" height="18" fill="#d8dee980"/></g>
+</svg>

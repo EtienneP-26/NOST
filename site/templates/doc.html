@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} - NOST, persistent terminal sessions</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{url}}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="NOST">
+  <meta property="og:title" content="{{title}} - NOST">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{url}}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{title}} - NOST">
+  <meta name="twitter:description" content="{{description}}">
+  <link rel="stylesheet" href="{{root}}static/style.css">
+  <script src="{{root}}static/site.js" defer></script>
+  {{jsonld}}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{root}}">nost<span aria-hidden="true">_</span></a>
+    <nav aria-label="Main">
+      <a href="#all-docs">All docs</a>
+      <a href="{{root}}docs/for-agents/">Agents</a>
+      <a href="https://github.com/EtienneP-26/NOST">GitHub</a>
+    </nav>
+    <button type="button" class="theme-toggle" aria-label="Switch between light and dark theme">Theme</button>
+  </header>
+  <div class="doc-layout">
+    <main class="doc-content">
+      <details class="toc"><summary>On this page</summary>{{toc}}</details>
+      {{content}}
+    </main>
+    <nav class="doc-nav" id="all-docs" aria-label="Documentation">
+      <h2>Documentation</h2>
+      {{nav}}
+    </nav>
+  </div>
+  <footer class="site-footer">
+    <p>NOST {{version}}, MIT license. <a href="{{root}}llms.txt">llms.txt</a></p>
+  </footer>
+</body>
+</html>

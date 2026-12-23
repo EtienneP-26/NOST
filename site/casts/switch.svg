@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
+<style>
+text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
+.f{visibility:hidden;animation:26.42s step-end infinite}
+.l{visibility:visible}
+@keyframes k0{0.000%{visibility:visible}3.365%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}3.365%{visibility:visible}3.668%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}3.668%{visibility:visible}4.126%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}4.126%{visibility:visible}4.429%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}4.429%{visibility:visible}4.883%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}4.883%{visibility:visible}5.190%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}5.190%{visibility:visible}5.644%,100%{visibility:hidden}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}5.644%{visibility:visible}5.947%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}5.947%{visibility:visible}6.401%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}6.401%{visibility:visible}6.708%,100%{visibility:hidden}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}6.708%{visibility:visible}7.162%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}7.162%{visibility:visible}7.465%,100%{visibility:hidden}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}7.465%{visibility:visible}7.768%,100%{visibility:hidden}}#g12{animation-name:k12}
+@keyframes k13{0%{visibility:hidden}7.768%{visibility:visible}9.070%,100%{visibility:hidden}}#g13{animation-name:k13}
+@keyframes k14{0%{visibility:hidden}7.768%{visibility:visible}39.959%,100%{visibility:hidden}}#g14{animation-name:k14}
+@keyframes k15{0%{visibility:hidden}9.070%{visibility:visible}15.081%,100%{visibility:hidden}}#g15{animation-name:k15}
+@keyframes k16{0%{visibility:hidden}15.081%{visibility:visible}15.388%,100%{visibility:hidden}}#g16{animation-name:k16}
+@keyframes k17{0%{visibility:hidden}15.388%{visibility:visible}15.842%,100%{visibility:hidden}}#g17{animation-name:k17}
+@keyframes k18{0%{visibility:hidden}15.842%{visibility:visible}16.145%,100%{visibility:hidden}}#g18{animation-name:k18}
+@keyframes k19{0%{visibility:hidden}16.145%{visibility:visible}16.603%,100%{visibility:hidden}}#g19{animation-name:k19}
+@keyframes k20{0%{visibility:hidden}16.603%{visibility:visible}16.906%,100%{visibility:hidden}}#g20{animation-name:k20}
+@keyframes k21{0%{visibility:hidden}16.906%{visibility:visible}17.360%,100%{visibility:hidden}}#g21{animation-name:k21}
+@keyframes k22{0%{visibility:hidden}17.360%{visibility:visible}17.663%,100%{visibility:hidden}}#g22{animation-name:k22}
+@keyframes k23{0%{visibility:hidden}17.663%{visibility:visible}18.121%,100%{visibility:hidden}}#g23{animation-name:k23}
+@keyframes k24{0%{visibility:hidden}18.121%{visibility:visible}18.424%,100%{visibility:hidden}}#g24{animation-name:k24}
+@keyframes k25{0%{visibility:hidden}18.424%{visibility:visible}18.878%,100%{visibility:hidden}}#g25{animation-name:k25}
+@keyframes k26{0%{visibility:hidden}18.878%{visibility:visible}19.181%,100%{visibility:hidden}}#g26{animation-name:k26}
+@keyframes k27{0%{visibility:hidden}19.181%{visibility:visible}19.639%,100%{visibility:hidden}}#g27{animation-name:k27}
+@keyframes k28{0%{visibility:hidden}19.639%{visibility:visible}19.790%,100%{visibility:hidden}}#g28{animation-name:k28}
+@keyframes k29{0%{visibility:hidden}19.790%{visibility:visible}21.092%,100%{visibility:hidden}}#g29{animation-name:k29}
+@keyframes k30{0%{visibility:hidden}19.790%{visibility:visible}39.959%,100%{visibility:hidden}}#g30{animation-name:k30}
+@keyframes k31{0%{visibility:hidden}21.092%{visibility:visible}27.104%,100%{visibility:hidden}}#g31{animation-name:k31}
+@keyframes k32{0%{visibility:hidden}27.104%{visibility:visible}27.558%,100%{visibility:hidden}}#g32{animation-name:k32}
+@keyframes k33{0%{visibility:hidden}27.558%{visibility:visible}27.865%,100%{visibility:hidden}}#g33{animation-name:k33}
+@keyframes k34{0%{visibility:hidden}27.865%{visibility:visible}28.319%,100%{visibility:hidden}}#g34{animation-name:k34}
+@keyframes k35{0%{visibility:hidden}28.319%{visibility:visible}28.622%,100%{visibility:hidden}}#g35{animation-name:k35}
+@keyframes k36{0%{visibility:hidden}28.622%{visibility:visible}29.076%,100%{visibility:hidden}}#g36{animation-name:k36}
+@keyframes k37{0%{visibility:hidden}29.076%{visibility:visible}29.379%,100%{visibility:hidden}}#g37{animation-name:k37}
+@keyframes k38{0%{visibility:hidden}29.379%{visibility:visible}30.677%,100%{visibility:hidden}}#g38{animation-name:k38}
+@keyframes k39{0%{visibility:hidden}29.379%{visibility:visible}39.959%,100%{visibility:hidden}}#g39{animation-name:k39}
+@keyframes k40{0%{visibility:hidden}30.677%{visibility:visible}36.692%,100%{visibility:hidden}}#g40{animation-name:k40}
+@keyframes k41{0%{visibility:hidden}36.692%{visibility:visible}36.995%,100%{visibility:hidden}}#g41{animation-name:k41}
+@keyframes k42{0%{visibility:hidden}36.995%{visibility:visible}37.453%,100%{visibility:hidden}}#g42{animation-name:k42}
+@keyframes k43{0%{visibility:hidden}37.453%{visibility:visible}37.756%,100%{visibility:hidden}}#g43{animation-name:k43}
+@keyframes k44{0%{visibility:hidden}37.756%{visibility:visible}38.210%,100%{visibility:hidden}}#g44{animation-name:k44}
+@keyframes k45{0%{visibility:hidden}38.210%{visibility:visible}38.513%,100%{visibility:hidden}}#g45{animation-name:k45}
+@keyframes k46{0%{visibility:hidden}38.513%{visibility:visible}38.668%,100%{visibility:hidden}}#g46{animation-name:k46}
+@keyframes k47{0%{visibility:hidden}38.668%{visibility:visible}39.959%,100%{visibility:hidden}}#g47{animation-name:k47}
+@keyframes k48{0%{visibility:hidden}39.959%{visibility:visible}43.230%,100%{visibility:hidden}}#g48{animation-name:k48}
+@keyframes k49{0%{visibility:hidden}39.959%{visibility:visible}49.237%,100%{visibility:hidden}}#g49{animation-name:k49}
+@keyframes k50{0%{visibility:hidden}43.230%{visibility:visible}47.027%,100%{visibility:hidden}}#g50{animation-name:k50}
+@keyframes k51{0%{visibility:hidden}43.230%{visibility:visible}49.237%,100%{visibility:hidden}}#g51{animation-name:k51}
+@keyframes k52{0%{visibility:hidden}47.027%{visibility:visible}49.237%,100%{visibility:hidden}}#g52{animation-name:k52}
+@keyframes k53{0%{visibility:hidden}49.237%{visibility:visible}56.812%,100%{visibility:hidden}}#g53{animation-name:k53}
+@keyframes k54{0%{visibility:hidden}56.812%{visibility:visible}58.996%,100%{visibility:hidden}}#g54{animation-name:k54}
+@keyframes k55{0%{visibility:hidden}56.812%{visibility:visible}67.990%,100%{visibility:hidden}}#g55{animation-name:k55}
+@keyframes k56{0%{visibility:hidden}58.996%{visibility:visible}66.578%,100%{visibility:hidden}}#g56{animation-name:k56}
+@keyframes k57{0%{visibility:hidden}58.996%{visibility:visible}67.990%,100%{visibility:hidden}}#g57{animation-name:k57}
+@keyframes k58{0%{visibility:hidden}66.578%{visibility:visible}67.990%,100%{visibility:hidden}}#g58{animation-name:k58}
+@keyframes k59{0%{visibility:hidden}67.990%{visibility:visible}75.569%,100%{visibility:hidden}}#g59{animation-name:k59}
+@keyframes k60{0%{visibility:hidden}75.569%{visibility:visible}88.644%,100%{visibility:hidden}}#g60{animation-name:k60}
+@keyframes k61{0%{visibility:hidden}75.569%{visibility:visible}100%{visibility:visible}}#g61{animation-name:k61}
+@keyframes k62{0%{visibility:hidden}88.644%{visibility:visible}100%{visibility:visible}}#g62{animation-name:k62}
+@media (prefers-reduced-motion:reduce){.f{animation:none!important}}
+</style>
+<rect width="692" height="416" rx="8" fill="#16181d"/>
+<g id="g0" class="f"><text x="10.0" y="23" textLength="117.6">user@server:~$</text><rect x="136.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g1" class="f"><text x="10.0" y="23" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g2" class="f"><text x="10.0" y="23" textLength="159.6">user@server:~$ nost</text><rect x="169.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g3" class="f"><text x="10.0" y="23" textLength="184.8">user@server:~$ nost ne</text><rect x="194.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g4" class="f"><text x="10.0" y="23" textLength="193.2">user@server:~$ nost new</text><rect x="211.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g5" class="f"><text x="10.0" y="23" textLength="226.8">user@server:~$ nost new bui</text><rect x="236.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g6" class="f"><text x="10.0" y="23" textLength="243.6">user@server:~$ nost new build</text><rect x="253.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g7" class="f"><text x="10.0" y="23" textLength="268.8">user@server:~$ nost new build -d</text><rect x="278.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g8" class="f"><text x="10.0" y="23" textLength="285.6">user@server:~$ nost new build -d -</text><rect x="295.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g9" class="f"><text x="10.0" y="23" textLength="310.8">user@server:~$ nost new build -d -- .</text><rect x="320.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g10" class="f"><text x="10.0" y="23" textLength="327.6">user@server:~$ nost new build -d -- ./b</text><rect x="337.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g11" class="f"><text x="10.0" y="23" textLength="352.8">user@server:~$ nost new build -d -- ./buil</text><rect x="362.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g12" class="f"><text x="10.0" y="23" textLength="369.6">user@server:~$ nost new build -d -- ./build.</text><rect x="379.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g13" class="f"><rect x="396.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g14" class="f"><text x="10.0" y="23" textLength="386.4">user@server:~$ nost new build -d -- ./build.sh</text></g>
+<g id="g15" class="f"><text x="10.0" y="41" textLength="117.6">user@server:~$</text><rect x="136.0" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g16" class="f"><text x="10.0" y="41" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g17" class="f"><text x="10.0" y="41" textLength="159.6">user@server:~$ nost</text><rect x="169.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g18" class="f"><text x="10.0" y="41" textLength="184.8">user@server:~$ nost ne</text><rect x="194.8" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g19" class="f"><text x="10.0" y="41" textLength="193.2">user@server:~$ nost new</text><rect x="211.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g20" class="f"><text x="10.0" y="41" textLength="226.8">user@server:~$ nost new ser</text><rect x="236.8" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g21" class="f"><text x="10.0" y="41" textLength="243.6">user@server:~$ nost new serve</text><rect x="253.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g22" class="f"><text x="10.0" y="41" textLength="268.8">user@server:~$ nost new server -</text><rect x="278.8" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g23" class="f"><text x="10.0" y="41" textLength="277.2">user@server:~$ nost new server -d</text><rect x="295.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g24" class="f"><text x="10.0" y="41" textLength="302.4">user@server:~$ nost new server -d --</text><rect x="320.8" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g25" class="f"><text x="10.0" y="41" textLength="327.6">user@server:~$ nost new server -d -- ./</text><rect x="337.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g26" class="f"><text x="10.0" y="41" textLength="352.8">user@server:~$ nost new server -d -- ./ser</text><rect x="362.8" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g27" class="f"><text x="10.0" y="41" textLength="369.6">user@server:~$ nost new server -d -- ./serve</text><rect x="379.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g28" class="f"><text x="10.0" y="41" textLength="394.8">user@server:~$ nost new server -d -- ./server.s</text><rect x="404.8" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g29" class="f"><rect x="413.2" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g30" class="f"><text x="10.0" y="41" textLength="403.2">user@server:~$ nost new server -d -- ./server.sh</text></g>
+<g id="g31" class="f"><text x="10.0" y="59" textLength="117.6">user@server:~$</text><rect x="136.0" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g32" class="f"><text x="10.0" y="59" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g33" class="f"><text x="10.0" y="59" textLength="159.6">user@server:~$ nost</text><rect x="178.0" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g34" class="f"><text x="10.0" y="59" textLength="184.8">user@server:~$ nost ne</text><rect x="194.8" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g35" class="f"><text x="10.0" y="59" textLength="210.0">user@server:~$ nost new n</text><rect x="220.0" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g36" class="f"><text x="10.0" y="59" textLength="226.8">user@server:~$ nost new not</text><rect x="236.8" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g37" class="f"><text x="10.0" y="59" textLength="243.6">user@server:~$ nost new notes</text><rect x="262.0" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g38" class="f"><rect x="278.8" y="46" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g39" class="f"><text x="10.0" y="59" textLength="268.8">user@server:~$ nost new notes -d</text></g>
+<g id="g40" class="f"><text x="10.0" y="77" textLength="117.6">user@server:~$</text><rect x="136.0" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g41" class="f"><text x="10.0" y="77" textLength="142.8">user@server:~$ no</text><rect x="152.8" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g42" class="f"><text x="10.0" y="77" textLength="159.6">user@server:~$ nost</text><rect x="169.6" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g43" class="f"><text x="10.0" y="77" textLength="184.8">user@server:~$ nost op</text><rect x="194.8" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g44" class="f"><text x="10.0" y="77" textLength="201.6">user@server:~$ nost open</text><rect x="211.6" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g45" class="f"><text x="10.0" y="77" textLength="226.8">user@server:~$ nost open bu</text><rect x="236.8" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g46" class="f"><text x="10.0" y="77" textLength="243.6">user@server:~$ nost open buil</text><rect x="253.6" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g47" class="f"><text x="10.0" y="77" textLength="252.0">user@server:~$ nost open build</text><rect x="262.0" y="64" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g48" class="f"><rect x="10.0" y="172" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g49" class="f"><text x="10.0" y="23" textLength="151.2">compiling module 1</text><text x="10.0" y="41" textLength="151.2">compiling module 2</text><text x="10.0" y="59" textLength="151.2">compiling module 3</text><text x="10.0" y="77" textLength="151.2">compiling module 4</text><text x="10.0" y="95" textLength="151.2">compiling module 5</text><text x="10.0" y="113" textLength="151.2">compiling module 6</text><text x="10.0" y="131" textLength="151.2">compiling module 7</text><text x="10.0" y="149" textLength="151.2">compiling module 8</text><text x="10.0" y="167" textLength="151.2">compiling module 9</text></g>
+<g id="g50" class="f"><rect x="10.0" y="190" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g51" class="f"><text x="10.0" y="185" textLength="159.6">compiling module 10</text></g>
+<g id="g52" class="f"><text x="10.0" y="203" textLength="159.6">compiling module 11</text><rect x="10.0" y="208" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g53" class="f"><text x="10.0" y="23" textLength="67.2">Sessions</text><text x="10.0" y="41" textLength="142.8">*1 build  working</text><text x="18.4" y="59" textLength="109.2">2 notes  idle</text><text x="18.4" y="77" textLength="134.4">3 server working</text><text x="10.0" y="95" textLength="201.6">Number: switch  q: close</text></g>
+<g id="g54" class="f"><rect x="10.0" y="100" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g55" class="f"><text x="10.0" y="23" textLength="142.8">demo server ready</text><text x="10.0" y="41" textLength="134.4">request 1 served</text><text x="10.0" y="59" textLength="134.4">request 2 served</text><text x="10.0" y="77" textLength="134.4">request 3 served</text><text x="10.0" y="95" textLength="134.4">request 4 served</text></g>
+<g id="g56" class="f"><rect x="10.0" y="118" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g57" class="f"><text x="10.0" y="113" textLength="134.4">request 5 served</text></g>
+<g id="g58" class="f"><text x="10.0" y="131" textLength="134.4">request 6 served</text><rect x="10.0" y="136" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g59" class="f"><text x="10.0" y="23" textLength="67.2">Sessions</text><text x="18.4" y="41" textLength="134.4">1 build  working</text><text x="18.4" y="59" textLength="109.2">2 notes  idle</text><text x="10.0" y="77" textLength="142.8">*3 server working</text><text x="10.0" y="95" textLength="201.6">Number: switch  q: close</text></g>
+<g id="g60" class="f"><rect x="136.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g61" class="f l"><text x="10.0" y="23" textLength="117.6">user@server:~$</text></g>
+<g id="g62" class="f l"><text x="10.0" y="41" textLength="117.6">user@server:~$</text><rect x="136.0" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+</svg>

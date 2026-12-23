@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
+<style>
+text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
+.f{visibility:hidden;animation:5.39s step-end infinite}
+.l{visibility:visible}
+@keyframes k0{0.000%{visibility:visible}16.484%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}16.484%{visibility:visible}17.968%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}17.968%{visibility:visible}20.193%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}20.193%{visibility:visible}21.676%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}21.676%{visibility:visible}23.901%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}23.901%{visibility:visible}25.403%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}25.403%{visibility:visible}27.628%,100%{visibility:hidden}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}27.628%{visibility:visible}29.112%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}29.112%{visibility:visible}31.337%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}31.337%{visibility:visible}32.820%,100%{visibility:hidden}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}32.820%{visibility:visible}35.064%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}35.064%{visibility:visible}36.547%,100%{visibility:hidden}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}36.547%{visibility:visible}38.031%,100%{visibility:hidden}}#g12{animation-name:k12}
+@keyframes k13{0%{visibility:hidden}38.031%{visibility:visible}44.372%,100%{visibility:hidden}}#g13{animation-name:k13}
+@keyframes k14{0%{visibility:hidden}38.031%{visibility:visible}100%{visibility:visible}}#g14{animation-name:k14}
+@keyframes k15{0%{visibility:hidden}44.372%{visibility:visible}100%{visibility:visible}}#g15{animation-name:k15}
+@media (prefers-reduced-motion:reduce){.f{animation:none!important}}
+</style>
+<rect width="692" height="416" rx="8" fill="#16181d"/>
+<g id="g0" class="f"><text x="10.0" y="23" textLength="117.6">user@server:~$</text><rect x="136.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g1" class="f"><text x="10.0" y="23" textLength="142.8">user@server:~$ ec</text><rect x="152.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g2" class="f"><text x="10.0" y="23" textLength="159.6">user@server:~$ echo</text><rect x="169.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g3" class="f"><text x="10.0" y="23" textLength="184.8">user@server:~$ echo "m</text><rect x="194.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g4" class="f"><text x="10.0" y="23" textLength="201.6">user@server:~$ echo "mee</text><rect x="211.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g5" class="f"><text x="10.0" y="23" textLength="226.8">user@server:~$ echo "meet a</text><rect x="236.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g6" class="f"><text x="10.0" y="23" textLength="235.2">user@server:~$ echo "meet at</text><rect x="253.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g7" class="f"><text x="10.0" y="23" textLength="268.8">user@server:~$ echo "meet at noo</text><rect x="278.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g8" class="f"><text x="10.0" y="23" textLength="285.6">user@server:~$ echo "meet at noon"</text><rect x="295.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g9" class="f"><text x="10.0" y="23" textLength="302.4">user@server:~$ echo "meet at noon" |</text><rect x="320.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g10" class="f"><text x="10.0" y="23" textLength="327.6">user@server:~$ echo "meet at noon" | no</text><rect x="337.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g11" class="f"><text x="10.0" y="23" textLength="344.4">user@server:~$ echo "meet at noon" | nost</text><rect x="362.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g12" class="f"><text x="10.0" y="23" textLength="369.6">user@server:~$ echo "meet at noon" | nost co</text><rect x="379.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g13" class="f"><rect x="396.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g14" class="f l"><text x="10.0" y="23" textLength="386.4">user@server:~$ echo "meet at noon" | nost copy</text></g>
+<g id="g15" class="f l"><text x="10.0" y="41" textLength="117.6">user@server:~$</text><rect x="136.0" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+</svg>

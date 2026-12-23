@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 416" width="692" height="416" role="img" aria-label="Recorded terminal session">
+<style>
+text{font:14px ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#d8dee9;white-space:pre}
+.f{visibility:hidden;animation:5.89s step-end infinite}
+.l{visibility:visible}
+@keyframes k0{0.000%{visibility:visible}15.084%,100%{visibility:hidden}}#g0{animation-name:k0}
+@keyframes k1{0%{visibility:hidden}15.084%{visibility:visible}16.460%,100%{visibility:hidden}}#g1{animation-name:k1}
+@keyframes k2{0%{visibility:hidden}16.460%{visibility:visible}17.819%,100%{visibility:hidden}}#g2{animation-name:k2}
+@keyframes k3{0%{visibility:hidden}17.819%{visibility:visible}23.594%,100%{visibility:hidden}}#g3{animation-name:k3}
+@keyframes k4{0%{visibility:hidden}17.819%{visibility:visible}49.040%,100%{visibility:hidden}}#g4{animation-name:k4}
+@keyframes k5{0%{visibility:hidden}23.594%{visibility:visible}33.616%,100%{visibility:hidden}}#g5{animation-name:k5}
+@keyframes k6{0%{visibility:hidden}33.616%{visibility:visible}35.655%,100%{visibility:hidden}}#g6{animation-name:k6}
+@keyframes k7{0%{visibility:hidden}35.655%{visibility:visible}37.065%,100%{visibility:hidden}}#g7{animation-name:k7}
+@keyframes k8{0%{visibility:hidden}37.065%{visibility:visible}38.424%,100%{visibility:hidden}}#g8{animation-name:k8}
+@keyframes k9{0%{visibility:hidden}38.424%{visibility:visible}40.479%,100%{visibility:hidden}}#g9{animation-name:k9}
+@keyframes k10{0%{visibility:hidden}40.479%{visibility:visible}41.838%,100%{visibility:hidden}}#g10{animation-name:k10}
+@keyframes k11{0%{visibility:hidden}41.838%{visibility:visible}43.214%,100%{visibility:hidden}}#g11{animation-name:k11}
+@keyframes k12{0%{visibility:hidden}43.214%{visibility:visible}49.040%,100%{visibility:hidden}}#g12{animation-name:k12}
+@keyframes k13{0%{visibility:hidden}49.040%{visibility:visible}100%{visibility:visible}}#g13{animation-name:k13}
+@media (prefers-reduced-motion:reduce){.f{animation:none!important}}
+</style>
+<rect width="692" height="416" rx="8" fill="#16181d"/>
+<g id="g0" class="f"><text x="10.0" y="23" textLength="117.6">user@server:~$</text><rect x="136.0" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g1" class="f"><text x="10.0" y="23" textLength="142.8">user@server:~$ cd</text><rect x="152.8" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g2" class="f"><text x="10.0" y="23" textLength="159.6">user@server:~$ cd a</text><rect x="169.6" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g3" class="f"><rect x="186.4" y="10" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g4" class="f"><text x="10.0" y="23" textLength="176.4">user@server:~$ cd app</text></g>
+<g id="g5" class="f"><text x="10.0" y="41" textLength="151.2">user@server:~/app$</text><rect x="169.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g6" class="f"><text x="10.0" y="41" textLength="176.4">user@server:~/app$ no</text><rect x="186.4" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g7" class="f"><text x="10.0" y="41" textLength="193.2">user@server:~/app$ nost</text><rect x="211.6" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g8" class="f"><text x="10.0" y="41" textLength="218.4">user@server:~/app$ nost po</text><rect x="228.4" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g9" class="f"><text x="10.0" y="41" textLength="235.2">user@server:~/app$ nost poli</text><rect x="245.2" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g10" class="f"><text x="10.0" y="41" textLength="252.0">user@server:~/app$ nost policy</text><rect x="270.4" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g11" class="f"><text x="10.0" y="41" textLength="277.2">user@server:~/app$ nost policy sh</text><rect x="287.2" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g12" class="f"><text x="10.0" y="41" textLength="294.0">user@server:~/app$ nost policy show</text><rect x="304.0" y="28" width="8.4" height="18" fill="#d8dee980"/></g>
+<g id="g13" class="f l"><text x="26.8" y="23" textLength="134.4">git reset --hard</text><text x="26.8" y="41" textLength="100.8">git clean -f</text><text x="26.8" y="59" textLength="42.0">mkfs*</text><text x="26.8" y="77" textLength="16.8">dd</text><text x="26.8" y="95" textLength="67.2">chmod -R</text><text x="26.8" y="113" textLength="67.2">chown -R</text><text x="26.8" y="131" textLength="42.0">shred</text><text x="26.8" y="149" textLength="50.4">wipefs</text><text x="26.8" y="167" textLength="42.0">fdisk</text><text x="26.8" y="185" textLength="50.4">parted</text><text x="26.8" y="203" textLength="67.2">shutdown</text><text x="26.8" y="221" textLength="50.4">reboot</text><text x="26.8" y="239" textLength="67.2">poweroff</text><text x="26.8" y="257" textLength="33.6">halt</text><text x="26.8" y="275" textLength="84.0">crontab -r</text><text x="26.8" y="293" textLength="100.8">find -delete</text><text x="26.8" y="311" textLength="75.6">curl | sh</text><text x="26.8" y="329" textLength="75.6">wget | sh</text><text x="26.8" y="347" textLength="117.6">echo forbidden</text><text x="10.0" y="365" textLength="117.6">allowed paths:</text><text x="26.8" y="383" textLength="193.2">/tmp/nost-demo/home/app</text><text x="10.0" y="401" textLength="151.2">user@server:~/app$</text><rect x="169.6" y="388" width="8.4" height="18" fill="#d8dee980"/></g>
+</svg>
