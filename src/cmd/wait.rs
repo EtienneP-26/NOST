@@ -26,7 +26,10 @@ pub fn run(args: WaitArgs, _cfg: &Config) -> Result<(), Error> {
             outcome,
             state,
             reason,
-        } => verdict(&name, outcome, state, reason),
+        } => {
+            println!("{}", verdict(&name, outcome, state, reason)?);
+            Ok(())
+        }
         _ => Err(unexpected(&name)),
     }
 }
@@ -56,22 +59,23 @@ fn state_of(arg: StateArg) -> State {
     }
 }
 
-/// Success if the condition was met, else the exit code that says why.
+/// The state to print if the condition was met, else the exit code that says why.
 fn verdict(
     name: &str,
     outcome: WaitOutcome,
     state: State,
     reason: Option<String>,
-) -> Result<(), Error> {
-    let (code, what) = match outcome {
-        WaitOutcome::Matched => return Ok(()),
-        WaitOutcome::Timeout => (Code::Timeout, "timed out waiting for"),
-        WaitOutcome::Ended => (Code::Ended, "the condition was not met before the end of"),
-    };
+) -> Result<String, Error> {
     let reason = reason.map_or(String::new(), |r| {
         format!(", {}", crate::seq::printable(&r))
     });
-    let msg = format!("{what} session '{name}' ({}{reason})", state.name());
+    let state = format!("{}{reason}", state.name());
+    let (code, what) = match outcome {
+        WaitOutcome::Matched => return Ok(state),
+        WaitOutcome::Timeout => (Code::Timeout, "timed out waiting for"),
+        WaitOutcome::Ended => (Code::Ended, "the condition was not met before the end of"),
+    };
+    let msg = format!("{what} session '{name}' ({state})");
     Err(Error::new(code, msg).with_hint(format!("nost read {name}")))
 }
 
@@ -137,7 +141,7 @@ mod tests {
     #[test]
     fn exit_codes_follow_the_outcome() {
         let code = |o| verdict("web", o, State::Done, Some("exit 0".into())).map_err(|e| e.code);
-        assert_eq!(code(WaitOutcome::Matched), Ok(()));
+        assert_eq!(code(WaitOutcome::Matched), Ok("done, exit 0".into()));
         assert_eq!(code(WaitOutcome::Timeout), Err(Code::Timeout));
         assert_eq!(code(WaitOutcome::Ended), Err(Code::Ended));
     }

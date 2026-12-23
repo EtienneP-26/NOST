@@ -67,6 +67,7 @@ Times are unix seconds. Absent values are `null`. New fields may appear: ignore 
 ## Waiting
 
 Use `nost wait`. Do not use `sleep`, and do not loop on `read`.
+When the condition is met, it prints the state and its reason, for example `waiting, password prompt`.
 Give exactly one condition: `--state`, `--match` or `--idle`. Always add `--timeout`.
 
 Wait for a command in a shell session to finish or to need input:
