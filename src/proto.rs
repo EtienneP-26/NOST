@@ -50,6 +50,19 @@ pub enum State {
     Failed,
 }
 
+impl State {
+    /// The word shown to users, the same as in JSON.
+    pub fn name(self) -> &'static str {
+        match self {
+            State::Working => "working",
+            State::Waiting => "waiting",
+            State::Idle => "idle",
+            State::Done => "done",
+            State::Failed => "failed",
+        }
+    }
+}
+
 /// First message of a streaming connection.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Attach {

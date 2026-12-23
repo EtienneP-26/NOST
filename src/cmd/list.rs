@@ -9,6 +9,7 @@ use crate::cli::ListArgs;
 use crate::config::Config;
 use crate::error::{Code, Error};
 use crate::proto::{SessionInfo, State};
+use crate::seq::{clip, columns};
 use crate::{ipc, paths, seq};
 
 /// Version of the `--json` schema.
@@ -150,24 +151,13 @@ fn cells(s: &SessionInfo, now: u64, home: Option<&str>) -> [String; 7] {
     let or_dash = |v: &Option<String>| v.as_deref().map_or("-".into(), seq::printable);
     [
         seq::printable(&s.name),
-        state_name(s.state).into(),
+        s.state.name().into(),
         or_dash(&s.reason),
         or_dash(&s.group),
         age(now.saturating_sub(s.last_activity)),
         seq::printable(&shorten(&s.dir, home)),
         seq::printable(&s.command),
     ]
-}
-
-/// The word for a state.
-fn state_name(state: State) -> &'static str {
-    match state {
-        State::Working => "working",
-        State::Waiting => "waiting",
-        State::Idle => "idle",
-        State::Done => "done",
-        State::Failed => "failed",
-    }
 }
 
 /// A duration in seconds as `5s ago`, `3m ago`, `2h ago` or `4d ago`.
@@ -234,49 +224,6 @@ fn blocks(rows: &[[String; 7]], width: usize) -> String {
         }
     }
     out
-}
-
-/// Cut `line` to `width` columns, marking the cut with `~`.
-fn clip(line: &str, width: usize) -> String {
-    if columns(line) <= width {
-        return line.into();
-    }
-    let mut used = 1;
-    let mut out: String = line
-        .chars()
-        .take_while(|&c| {
-            used += char_columns(c);
-            used <= width
-        })
-        .collect();
-    out.push('~');
-    out
-}
-
-/// Columns that `s` takes on a terminal.
-fn columns(s: &str) -> usize {
-    s.chars().map(char_columns).sum()
-}
-
-/// Columns of one character: an approximation of East Asian width, without a dependency.
-fn char_columns(c: char) -> usize {
-    match u32::from(c) {
-        0x300..=0x36f | 0x200b..=0x200d | 0x20d0..=0x20ff | 0xfe00..=0xfe0f => 0,
-        0x1100..=0x115f
-        | 0x2e80..=0x303e
-        | 0x3041..=0x33ff
-        | 0x3400..=0x4dbf
-        | 0x4e00..=0xa4cf
-        | 0xac00..=0xd7a3
-        | 0xf900..=0xfaff
-        | 0xfe30..=0xfe4f
-        | 0xff00..=0xff60
-        | 0xffe0..=0xffe6
-        | 0x1f300..=0x1f64f
-        | 0x1f900..=0x1f9ff
-        | 0x20000..=0x3fffd => 2,
-        _ => 1,
-    }
 }
 
 /// A fake session server for the tests of the commands.
