@@ -9,7 +9,7 @@ use alacritty_terminal::term::TermMode;
 use alacritty_terminal::term::cell::Flags;
 use regex_lite::{Regex, RegexBuilder};
 
-use super::{SHELLS, Session};
+use super::{SHELLS, Session, interactive};
 use crate::error::{Code, Error};
 use crate::policy::check::{self, Ctx, Origin, Refusal};
 use crate::policy::load::{self, Policy};
@@ -67,11 +67,30 @@ impl Typed {
         self.dropped();
     }
 
+    /// Text typed without a check; it is kept to see a change of directory.
+    fn unchecked_text(&mut self, text: &str) {
+        if self.pending.len() + text.len() > MAX_TEXT {
+            self.moved |= changes_dir(&self.pending);
+            self.pending.clear();
+        }
+        self.pending.push_str(text);
+        self.moved |= text.contains('\n') && changes_dir(&self.pending);
+        self.dirty = true;
+    }
+
     /// The line is empty again.
     fn dropped(&mut self) {
         self.pending.clear();
         self.dirty = false;
     }
+}
+
+/// Which prompts some input answers, the weaker first.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Answer {
+    /// Only those that any key answers.
+    AnyKey,
+    All,
 }
 
 /// Bytes to type, and whether a pause comes first.
@@ -98,7 +117,7 @@ pub(super) struct Agent {
     /// End of the line a person is typing.
     typed: Vec<u8>,
     /// A person answered, and the prompts on screen are still to be noted.
-    answering: bool,
+    answering: Option<Answer>,
     /// Prompts that were on screen when input answered them.
     answered: Vec<Prompt>,
     /// Absolute row where the next `read --since-last` starts.
@@ -127,7 +146,7 @@ impl Agent {
             return;
         }
         self.prefill = None;
-        self.answering |= answers(data);
+        self.answering = self.answering.max(answers(data));
         data.iter().for_each(|&byte| self.human_byte(byte));
     }
 
@@ -163,11 +182,18 @@ impl Agent {
     }
 }
 
-/// Whether these bytes answer a prompt: Enter, ctrl-c, ctrl-d, escape or a menu digit.
-fn answers(data: &[u8]) -> bool {
-    data.iter()
-        .any(|b| matches!(b, b'\r' | b'\n' | 0x03 | 0x04))
-        || matches!(data, [0x1b | b'0'..=b'9'])
+/// What these bytes answer: Enter, ctrl-c, ctrl-d, escape or a menu digit
+/// answer any prompt, another lone printable key only "press any key".
+fn answers(data: &[u8]) -> Option<Answer> {
+    let ends = data
+        .iter()
+        .any(|b| matches!(b, b'\r' | b'\n' | 0x03 | 0x04));
+    match data {
+        _ if ends => Some(Answer::All),
+        [0x1b | b'0'..=b'9'] => Some(Answer::All),
+        [b' '..=b'~'] => Some(Answer::AnyKey),
+        _ => None,
+    }
 }
 
 /// Whether a command may change the directory of the shell.
@@ -223,6 +249,12 @@ fn refused(rule: &str, reason: &str) -> Error {
 fn unchecked() -> Error {
     refused("dirty line", "the line holds unchecked input")
         .with_hint("'nost send <name> --key ctrl-c' clears the line")
+}
+
+/// Whether a command holds a word that depends on the directory it runs in.
+fn needs_directory(text: &str) -> bool {
+    let bare = text.replace("\\\n", "").replace(['\'', '"', '\\'], "");
+    bare.contains("..") || bare.contains(['/', '~', '$']) || changes_dir(text)
 }
 
 /// Refuse a request that is too large.
@@ -425,20 +457,18 @@ impl Session {
         let text = text.replace("\r\n", "\n");
         let bytes = text.replace('\n', "\r").into_bytes();
         if full {
-            line.pending.clear();
-            line.dirty = true;
+            line.unchecked_text(&text);
             return Ok((bytes, false));
         }
         if line.dirty {
             return Err(unchecked());
         }
-        if line.moved {
-            let hint = format!("use 'nost wait {} --state idle' first", self.name);
-            let why = "the shell may still be changing directory";
-            return Err(refused("directory change", why).with_hint(&hint));
-        }
         plain(&text)?;
+        let unentered = line.pending.rfind('\n').map_or(0, |end| end + 1);
         line.pending.push_str(&text);
+        if line.moved && needs_directory(&line.pending[unentered..]) {
+            return Err(self.still_moving());
+        }
         if line.pending.len() > MAX_TEXT {
             return Err(refused("length", "the command is too long"));
         }
@@ -446,6 +476,21 @@ impl Session {
         // A newline in the text already runs what comes before it.
         line.moved |= text.contains('\n') && changes_dir(&line.pending);
         Ok((bytes, false))
+    }
+
+    /// The refusal of a path while the directory of the shell is not known.
+    fn still_moving(&self) -> Error {
+        let wait = format!("'nost wait {} --state idle'", self.name);
+        let hint = if self.at_shell() {
+            format!("use {wait} first")
+        } else {
+            format!(
+                "a program is still running: send it text without '/', '..', '~' or '$', \
+                 or wait for the shell with {wait}"
+            )
+        };
+        let why = "the shell may still be changing directory";
+        refused("directory change", why).with_hint(&hint)
     }
 
     /// Ask the policy about a command typed where the program is.
@@ -461,17 +506,27 @@ impl Session {
         verdict(text, &ctx).map_err(|r| refused(&r.rule, &r.reason))
     }
 
-    /// Whether a shell reads what is typed.
+    /// Whether a shell reads what is typed; one running a script does not.
     fn at_shell(&self) -> bool {
         let child = self.pty.foreground() == Some(self.pty.child);
-        (child && self.kind == Kind::Shell) || SHELLS.contains(&self.front_name().as_str())
+        if child && self.kind == Kind::Shell {
+            return true;
+        }
+        let words = self.front_words();
+        SHELLS.contains(&self.front_name().as_str()) && interactive(words.get(1..).unwrap_or(&[]))
+    }
+
+    /// The command line of the program in the foreground.
+    fn front_words(&self) -> Vec<String> {
+        let front = self.pty.foreground();
+        let command = front.map(crate::proc::cmdline).unwrap_or_default();
+        command.split_whitespace().map(String::from).collect()
     }
 
     /// Name of the program in the foreground.
     fn front_name(&self) -> String {
-        let front = self.pty.foreground();
-        let command = front.map(crate::proc::cmdline).unwrap_or_default();
-        let program = command.split(' ').next().unwrap_or_default();
+        let words = self.front_words();
+        let program = words.first().map(String::as_str).unwrap_or_default();
         let name = program.rsplit('/').next().unwrap_or_default();
         name.trim_start_matches('-').to_owned()
     }
@@ -506,10 +561,29 @@ impl Session {
             .unanswered(&rows, first, &mut self.agent.answered)
     }
 
-    /// Note that the prompts now on screen are answered.
-    fn note_answered(&mut self) {
+    /// Note which of the prompts now on screen some input answers.
+    fn note_answered(&mut self, answer: Answer) {
         let rows = self.emu.screen_text();
-        self.agent.answered = self.waiting.prompts(&rows, self.emu.scrolled());
+        let mut shown = self.waiting.prompts(&rows, self.emu.scrolled());
+        if answer == Answer::AnyKey {
+            shown.retain(Prompt::takes_any_key);
+            self.agent.answered.append(&mut shown);
+        } else {
+            self.agent.answered = shown;
+        }
+    }
+
+    /// Apply output to the screen, forgetting answered prompts as soon as they
+    /// are gone, also between a clear and the redraw in the same output.
+    pub(super) fn feed_screen(&mut self, bytes: &[u8]) {
+        if self.agent.answered.is_empty() {
+            return self.emu.feed(bytes);
+        }
+        // Every clear of the screen ends with `J`.
+        for part in bytes.split_inclusive(|&b| b == b'J') {
+            self.emu.feed(part);
+            self.unanswered_screen();
+        }
     }
 
     /// Resize the emulator, keeping the read and match marks on their lines.
@@ -522,7 +596,7 @@ impl Session {
         self.agent.match_from = self.agent.match_from.map(|_| marks[1]);
         // Reflow moves answered prompts, which stay answered.
         if answered {
-            self.note_answered();
+            self.note_answered(Answer::All);
         }
     }
 
@@ -531,8 +605,8 @@ impl Session {
         let earliest = [self.input.last(), self.agent.settled];
         let now = Instant::now();
         let mut at = earliest.into_iter().flatten().fold(now, Instant::max);
-        if keys.iter().any(|(bytes, _)| answers(bytes)) {
-            self.note_answered();
+        if let Some(answer) = keys.iter().filter_map(|(bytes, _)| answers(bytes)).max() {
+            self.note_answered(answer);
         }
         for (bytes, pause) in keys {
             if pause {
@@ -632,8 +706,8 @@ impl Session {
     /// Look at the prefill and the waits, at most every [`POLL`].
     pub(super) fn agent_tick(&mut self) {
         // Called after input is received and before it is written.
-        if std::mem::take(&mut self.agent.answering) {
-            self.note_answered();
+        if let Some(answer) = self.agent.answering.take() {
+            self.note_answered(answer);
         }
         let now = Instant::now();
         let idle = self.agent.waiters.is_empty() && self.agent.prefill.is_none();

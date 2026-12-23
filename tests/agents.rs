@@ -499,3 +499,72 @@ fn a_human_backslash_or_ctrl_u_leaves_the_line_dirty() {
     env.ok(&["send", "work", "echo cle''an", "--limited"]);
     matching(&env, "work", "^clean$");
 }
+
+#[test]
+fn the_same_question_drawn_again_is_waiting() {
+    let env = Env::new();
+    let ask = "printf '\\033[H\\033[2JProceed? [y/n] '; read x";
+    let other = "printf '\\033[H\\033[2Jbusy'; sleep 0.3";
+    let text = format!("printf '\\033[?1049h'; {ask}; {other}; {ask}; {ask}; sleep 30");
+    script(&env, "q", "bash", &text);
+    for _ in 0..3 {
+        reach(&env, "q", "waiting");
+        env.ok(&["send", "q", "y", "--full"]);
+    }
+    answered(&env, "q");
+}
+
+#[test]
+fn a_question_ending_with_a_newline_is_waiting_until_answered() {
+    let env = Env::new();
+    let text = "echo 'Proceed? [y/n]'; read x; sleep 30";
+    script(&env, "q", "bash", text);
+    assert_eq!(reach(&env, "q", "waiting"), "prompt: Proceed? [y/n]");
+    env.ok(&["send", "q", "", "--full"]);
+    answered(&env, "q");
+}
+
+#[test]
+fn a_pending_directory_change_only_blocks_paths() {
+    let env = Env::new();
+    std::fs::create_dir(env.home().join("a")).unwrap();
+    std::fs::write(env.home().join("ask.sh"), "read x; echo hi-$x\n").unwrap();
+    shell(&env, "c");
+    env.ok(&["send", "c", "cd a && sh ../ask.sh", "--limited"]);
+    env.process("sh ../ask.sh");
+    let run = exit(&env, &["send", "c", "cat ../x", "--limited"], 5);
+    assert!(run.err.contains("still running"), "{}", run.err);
+    env.ok(&["send", "c", "bob", "--limited"]);
+    matching(&env, "c", "^hi-bob$");
+}
+
+#[test]
+fn a_directory_change_sent_in_full_is_tracked() {
+    let env = Env::new();
+    std::fs::create_dir(env.home().join("a")).unwrap();
+    shell(&env, "c");
+    env.ok(&["send", "c", "sleep 2; cd a", "--full"]);
+    let run = exit(&env, &["send", "c", "cat ../x", "--limited"], 5);
+    assert!(run.err.contains("nost wait c"), "{}", run.err);
+}
+
+#[test]
+fn a_shell_running_a_script_takes_arrows() {
+    let env = Env::new();
+    let menu = "read -rsn3 k; echo; echo got-menu; sleep 30\n";
+    std::fs::write(env.home().join("menu.sh"), menu).unwrap();
+    env.ok(&["new", "mn", "-d", "--", "bash", "menu.sh"]);
+    env.process("bash menu.sh");
+    env.ok(&["send", "mn", "--key", "down", "--limited"]);
+    matching(&env, "mn", "got-menu");
+}
+
+#[test]
+fn press_any_key_is_answered_by_space() {
+    let env = Env::new();
+    let text = "printf 'Press any key to continue'; read -rsn1 x; sleep 30";
+    script(&env, "k", "bash", text);
+    reach(&env, "k", "waiting");
+    env.ok(&["send", "k", "--key", "space", "--limited"]);
+    answered(&env, "k");
+}

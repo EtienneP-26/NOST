@@ -678,7 +678,7 @@ impl Session {
             None => raw,
         };
         let line = self.emu.scrolled();
-        self.emu.feed(bytes);
+        self.feed_screen(bytes);
         self.tracker.feed(bytes);
         self.status.touch();
         self.forward(bytes, line);
@@ -805,9 +805,13 @@ impl Session {
     /// What the session would be after `quiet` without output.
     fn classify(&mut self, quiet: Duration) -> (State, Option<String>) {
         let (echo, canonical) = self.sample_echo();
+        let rows = self.emu.screen_text();
         let mut bottom = self.unanswered_screen();
         let cursor = self.emu.grid().cursor.point.line.0.max(0) as usize;
-        let last_line = bottom.get(cursor).cloned().unwrap_or_default();
+        // A question may end with a newline: then it is just above the cursor.
+        let above = rows.iter().take(cursor + 1);
+        let at = above.enumerate().rfind(|(_, row)| !row.is_empty());
+        let last_line = at.map_or_else(String::new, |(at, _)| bottom[at].clone());
         bottom.retain(|row| !row.is_empty());
         let probe = Probe {
             exit: self.exit,

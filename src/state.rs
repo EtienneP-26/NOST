@@ -54,6 +54,12 @@ pub struct Prompt {
 }
 
 impl Prompt {
+    /// Whether any key at all answers this prompt.
+    pub fn takes_any_key(&self) -> bool {
+        let row = self.text.rsplit('\n').next().unwrap_or_default();
+        row.to_ascii_lowercase().contains("press any key")
+    }
+
     /// Whether this is `shown` again; rows above it may have left the screen.
     fn covers(&self, shown: &Prompt) -> bool {
         self.row == shown.row && self.text.ends_with(&shown.text)
@@ -73,7 +79,8 @@ pub struct Probe<'a> {
     pub canonical: bool,
     /// Time since the last output or the last `send`.
     pub quiet: Duration,
-    /// Line holding the cursor, blank once its prompt was answered.
+    /// Line holding the cursor, or the last one with text above it when that
+    /// row is blank; blank once its prompt was answered.
     pub last_line: &'a str,
     /// The 15 last non-blank screen rows.
     pub bottom: &'a [String],
