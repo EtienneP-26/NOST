@@ -8,7 +8,7 @@ use std::os::unix::net::UnixStream;
 use std::time::{Duration, Instant};
 
 use common::{Env, PATIENCE, until};
-use nost::proto::{self, Request};
+use nost::proto::{self, Request, WaitCond};
 use rustix::process::{Pid, Signal};
 
 /// The only `nost __session` process of this world.
@@ -118,15 +118,44 @@ fn answered(stream: UnixStream) {
 }
 
 #[test]
-fn the_33rd_connection_is_refused_without_harm() {
+fn silent_connections_leave_room_and_expire() {
     let env = Env::new();
     env.ok(&["new", "work", "-d", "--", "sleep", "300"]);
-    let held: Vec<_> = (0..32).map(|_| connect(&env, "work")).collect();
-    assert!(closed(connect(&env, "work")).is_empty());
-    held.into_iter().for_each(answered);
-    // Room again.
-    answered(connect(&env, "work"));
+    let mut held: Vec<_> = (0..32).map(|_| connect(&env, "work")).collect();
     assert_eq!(env.names(), ["work"]);
+    // The oldest one gave its place.
+    assert!(closed(held.remove(0)).is_empty());
+    let start = Instant::now();
+    assert!(closed(held.pop().unwrap()).is_empty());
+    assert!(start.elapsed() < Duration::from_secs(8));
+    env.ok(&["stop", "work"]);
+    assert!(env.names().is_empty());
+}
+
+/// A connection that waits for output that never comes.
+fn waiting(env: &Env, name: &str) -> UnixStream {
+    let mut stream = connect(env, name);
+    let request = Request::Wait {
+        cond: WaitCond::Match("NEVER".into()),
+        timeout_ms: Some(60_000),
+    };
+    let frame = proto::encode_json(proto::REQUEST, &request).unwrap();
+    stream.write_all(&frame).unwrap();
+    stream
+}
+
+#[test]
+fn stop_ends_a_session_whose_places_are_all_taken() {
+    let env = Env::new();
+    env.ok(&["new", "work", "-d", "--", "sleep", "340"]);
+    let _held: Vec<_> = (0..32).map(|_| waiting(&env, "work")).collect();
+    // Let the session read the requests; a newcomer replaces only unread ones.
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(closed(connect(&env, "work")).is_empty());
+    env.ok(&["stop", "work"]);
+    until("every process to be gone", || {
+        env.processes().is_empty().then_some(())
+    });
 }
 
 #[test]
@@ -259,4 +288,23 @@ fn no_tcp_or_udp_socket_is_ever_opened() {
     assert!(unix > 0, "no socket was seen at all");
     let _ = waiting.kill();
     let _ = waiting.wait();
+}
+
+#[test]
+fn errors_never_send_escapes_to_the_terminal() {
+    let env = Env::new();
+    let run = env.run(&["new", "q", "-d", "--dir", "/nope\x1b[31m"]);
+    assert_ne!(run.code, 0);
+    assert!(run.err.contains("/nope^[[31m"), "{}", run.err);
+    assert!(!run.err.contains('\x1b'), "{:?}", run.err);
+
+    let dir = env.home().join(".config/nost");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("config.toml"), "\"bad\\u001b[31m\" = 1\n").unwrap();
+    let run = env.run(&["list"]);
+    assert_ne!(run.code, 0);
+    assert!(run.err.contains("bad^[[31m"), "{}", run.err);
+    assert!(!run.err.contains('\x1b'), "{:?}", run.err);
+    assert!(run.err.lines().count() > 1, "{}", run.err);
+    std::fs::remove_file(dir.join("config.toml")).unwrap();
 }

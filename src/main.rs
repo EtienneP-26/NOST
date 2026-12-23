@@ -5,7 +5,7 @@ use std::process::ExitCode;
 use clap::Parser;
 use nost::cli::{Cli, Command};
 use nost::config::Config;
-use nost::error::Error;
+use nost::error::{Error, shown};
 use nost::{cmd, session};
 
 /// Parse the arguments, run the command and report a failure on stderr.
@@ -42,9 +42,9 @@ fn dispatch(command: Command, cfg: &Config) -> Result<(), Error> {
 
 /// Print an error and its hint, and turn its code into the process exit code.
 fn report(err: &Error) -> ExitCode {
-    eprintln!("error: {}", err.msg);
+    eprintln!("error: {}", shown(&err.msg));
     if let Some(hint) = &err.hint {
-        eprintln!("  hint: {hint}");
+        eprintln!("  hint: {}", shown(hint));
     }
     ExitCode::from(err.code as u8)
 }

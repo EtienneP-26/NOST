@@ -1,5 +1,9 @@
 //! User-visible errors and exit codes.
 
+use rustix::io::Errno;
+
+use crate::seq;
+
 /// Exit code of a failed command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Code {
@@ -37,6 +41,20 @@ impl Error {
         self.hint = Some(hint.into());
         self
     }
+
+    /// Whether the peer cut the connection instead of answering.
+    pub fn is_reset(&self) -> bool {
+        [Errno::CONNRESET, Errno::PIPE].iter().any(|errno| {
+            let cause = std::io::Error::from_raw_os_error(errno.raw_os_error());
+            self.msg.ends_with(&cause.to_string())
+        })
+    }
+}
+
+/// `text` made safe for a terminal; its line breaks are kept.
+pub fn shown(text: &str) -> String {
+    let lines: Vec<_> = text.split('\n').map(seq::printable).collect();
+    lines.join("\n")
 }
 
 impl std::fmt::Display for Error {
@@ -69,6 +87,12 @@ mod tests {
         for (code, expected) in codes.into_iter().zip(1u8..) {
             assert_eq!(code as u8, expected);
         }
+    }
+
+    /// Escapes are made visible, line breaks stay.
+    #[test]
+    fn shown_text_keeps_only_line_breaks() {
+        assert_eq!(shown("a\x1b[31m\nb\r"), "a^[[31m\nb^M");
     }
 
     /// The hint is optional and kept apart from the message.

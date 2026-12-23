@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use crate::proto::{self, FrameReader};
 
-/// Most connections held at once; extra ones are closed.
+/// Most connections held at once; a new one then replaces the oldest silent one.
 pub const MAX_CLIENTS: usize = 32;
 /// Unsent output above which a client is resynchronised instead of queued for.
 const LAG_LIMIT: usize = 1 << 20;
@@ -15,6 +15,8 @@ const LAG_LIMIT: usize = 1 << 20;
 const HARD_LIMIT: usize = 2 * proto::MAX_FRAME;
 /// Time a closing connection has to take what is queued for it.
 const LINGER: Duration = Duration::from_secs(5);
+/// Time a connection has to say what it is for.
+const SILENCE: Duration = Duration::from_secs(5);
 
 /// One queued frame.
 struct Item {
@@ -149,6 +151,8 @@ pub struct Client {
     pub reader: FrameReader,
     pub out: Queue,
     pub role: Role,
+    /// When the connection was accepted.
+    opened: Instant,
     /// Since when the connection is only being flushed before it is closed.
     closing: Option<Instant>,
 }
@@ -192,10 +196,16 @@ impl Client {
         self.closing.is_some()
     }
 
+    /// Whether nothing was received that says what the connection is for.
+    fn is_silent(&self) -> bool {
+        matches!(self.role, Role::New) && !self.is_closing()
+    }
+
     /// Whether the connection can be dropped.
     fn finished(&self) -> bool {
         self.closing
             .is_some_and(|since| self.out.is_empty() || since.elapsed() >= LINGER)
+            || self.is_silent() && self.opened.elapsed() >= SILENCE
     }
 
     /// The terminal behind this connection, if it follows the session.
@@ -216,9 +226,9 @@ pub struct Clients {
 }
 
 impl Clients {
-    /// Keep a new connection, unless there are too many already.
+    /// Keep a new connection, unless all the places are taken by busy ones.
     pub fn add(&mut self, stream: UnixStream) {
-        if self.list.len() >= MAX_CLIENTS || stream.set_nonblocking(true).is_err() {
+        if stream.set_nonblocking(true).is_err() || !self.make_room() {
             return;
         }
         self.next_id += 1;
@@ -228,8 +238,18 @@ impl Clients {
             reader: FrameReader::default(),
             out: Queue::default(),
             role: Role::New,
+            opened: Instant::now(),
             closing: None,
         });
+    }
+
+    /// Free a place if none is left, at the cost of the oldest silent connection.
+    fn make_room(&mut self) -> bool {
+        if self.list.len() < MAX_CLIENTS {
+            return true;
+        }
+        let oldest = self.list.iter().position(Client::is_silent);
+        oldest.map(|at| self.list.remove(at)).is_some()
     }
 
     /// The connection numbered `id`, if it is still there.
@@ -242,7 +262,7 @@ impl Clients {
         self.list.retain(|c| c.id != id);
     }
 
-    /// Drop the connections that are closed and flushed.
+    /// Drop the connections that are closed and flushed, or silent for too long.
     pub fn sweep(&mut self) {
         self.list.retain(|c| !c.finished());
     }
@@ -355,18 +375,45 @@ mod tests {
         assert_eq!(clients.leader(), None);
     }
 
-    /// Connections past the limit are closed.
-    #[test]
-    fn connections_are_limited() {
-        let mut clients = Clients::default();
-        let peers: Vec<_> = (0..=MAX_CLIENTS)
+    /// `count` new connections and their peers.
+    fn connections(clients: &mut Clients, count: usize) -> Vec<UnixStream> {
+        (0..count)
             .map(|_| {
                 let (ours, theirs) = UnixStream::pair().unwrap();
                 clients.add(ours);
                 theirs
             })
-            .collect();
+            .collect()
+    }
+
+    /// A full table gives up its oldest silent connection, never a busy one.
+    #[test]
+    fn connections_are_limited() {
+        let mut clients = Clients::default();
+        let peers = connections(&mut clients, MAX_CLIENTS);
+        clients.list[0].role = Role::Request;
+        let _new = connections(&mut clients, 1);
         assert_eq!(clients.list.len(), MAX_CLIENTS);
-        assert_eq!((&peers[MAX_CLIENTS]).read(&mut [0]).unwrap(), 0);
+        assert_eq!((&peers[1]).read(&mut [0]).unwrap(), 0);
+        assert!(clients.get(1).is_some());
+        for client in &mut clients.list {
+            client.role = Role::Request;
+        }
+        let refused = connections(&mut clients, 1);
+        assert_eq!((&refused[0]).read(&mut [0]).unwrap(), 0);
+    }
+
+    /// Only a connection that said nothing expires.
+    #[test]
+    fn silent_connections_expire() {
+        let mut clients = Clients::default();
+        let _peers = connections(&mut clients, 3);
+        clients.list[1].role = Role::Request;
+        for client in &mut clients.list[..2] {
+            client.opened -= SILENCE;
+        }
+        clients.sweep();
+        let left: Vec<_> = clients.list.iter().map(|c| c.id).collect();
+        assert_eq!(left, [2, 3]);
     }
 }

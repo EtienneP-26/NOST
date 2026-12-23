@@ -6,7 +6,7 @@ use rustix::process::{Pid, PidfdFlags, Signal};
 
 use crate::cli::StopArgs;
 use crate::config::Config;
-use crate::error::{Code, Error};
+use crate::error::{Code, Error, shown};
 use crate::proto::{Reply, Request};
 use crate::{ipc, paths, proc, seq};
 
@@ -32,14 +32,14 @@ fn stop(args: &StopArgs, answer: Duration) -> Result<(), Error> {
             Ok(left) => survivors.extend(left),
             Err(e) => {
                 if let Some(earlier) = failure.replace(e) {
-                    eprintln!("error: {}", earlier.msg);
+                    eprintln!("error: {}", shown(&earlier.msg));
                 }
             }
         }
     }
     match failure {
         Some(e) => {
-            report(&survivors).unwrap_or_else(|left| eprintln!("error: {}", left.msg));
+            report(&survivors).unwrap_or_else(|left| eprintln!("error: {}", shown(&left.msg)));
             Err(e)
         }
         None => report(&survivors),
@@ -73,7 +73,7 @@ fn stop_one(name: &str, answer: Duration) -> Result<Survivors, Error> {
             let msg = format!("session '{name}' sent an unexpected answer");
             Err(Error::new(Code::Version, msg))
         }
-        Err(e) if e.code == Code::Timeout => force_stop(name),
+        Err(e) if e.code == Code::Timeout || e.is_reset() => force_stop(name),
         Err(e) => Err(e),
     }
 }
