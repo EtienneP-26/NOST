@@ -42,3 +42,7 @@ tempfile = "3"
 [profile.release]
 strip = true
 lto = "thin"
+
+# The terminal emulator is far too slow without optimisation, tests included.
+[profile.dev.package."*"]
+opt-level = 2
