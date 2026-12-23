@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nost list --json, version 1",
+  "description": "Adding a field keeps version 1. Removing or changing one makes version 2. Times are unix seconds.",
+  "type": "object",
+  "required": ["schema", "sessions"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {"const": 1},
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "state", "reason", "state_since", "group", "last_activity", "created", "dir", "command", "foreground", "exit_code", "exit_signal", "clients", "pid"],
+        "additionalProperties": true,
+        "properties": {
+          "name": {"type": "string"},
+          "state": {"enum": ["working", "waiting", "idle", "done", "failed"]},
+          "reason": {"type": ["string", "null"]},
+          "state_since": {"type": "integer", "minimum": 0},
+          "group": {"type": ["string", "null"]},
+          "last_activity": {"type": "integer", "minimum": 0},
+          "created": {"type": "integer", "minimum": 0},
+          "dir": {"type": "string"},
+          "command": {"type": "string"},
+          "foreground": {"type": ["string", "null"]},
+          "exit_code": {"type": ["integer", "null"]},
+          "exit_signal": {"type": ["integer", "null"]},
+          "clients": {"type": "integer", "minimum": 0},
+          "pid": {"type": "integer"}
+        }
+      }
+    }
+  }
+}
