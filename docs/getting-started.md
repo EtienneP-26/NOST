@@ -8,7 +8,7 @@ Install it on the **remote machine**. Your PC or phone only needs a terminal and
 
 ### Release binary
 
-Releases are on the [releases page](https://github.com/EtienneP-26/NOST/releases). Version 0.1.0 is being prepared: if the page is empty, use `cargo` below.
+Releases are on the [releases page](https://github.com/EtienneP-26/NOST/releases).
 
 The archives are:
 

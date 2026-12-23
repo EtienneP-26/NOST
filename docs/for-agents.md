@@ -175,6 +175,8 @@ Limited mode reads the command and refuses what it does not allow or cannot unde
 - destructive commands: `rm -rf`, `git push --force` or `--mirror`, `git reset --hard`, `git clean -f`, `mkfs`, `dd`, `chmod -R`, `chown -R`, `shred`, `find -delete`, `shutdown`, `reboot`;
 - a download piped into a shell or an interpreter, such as `curl ... | sh`;
 - paths outside the project, and any write to `.nost.toml`. Any word that contains `/` counts as a path, except a search pattern of `grep` or `rg` and a simple `sed` script;
+- a command with a path, while a `cd` sent before it has not finished;
+- a `sed` script that can be read in two ways, such as `s/[^/]*$//`: use another delimiter, `s|[^/]*$||`;
 - `sudo` and `doas` in `send`;
 - what it cannot analyse: unknown command names, variables in arguments, inline code (`python -c`, `node -e`), `ssh host command`;
 - `alias`, `trap`, function definitions, and assignments to `PATH` and similar variables;

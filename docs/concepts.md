@@ -52,7 +52,7 @@ q     waiting  prompt: Continue?  -      0s ago         ~/app  /bin/bash
 
 ### Waiting prompts
 
-Detection is a **heuristic**. It can miss a prompt or see one that is not there.
+Detection is a **heuristic**. It can miss a prompt or see one that is not there. An answered prompt no longer counts, even while its text stays on screen. If a program then draws the same question over it, in the same place and without clearing the screen, NOST can miss the second one. A question that is only printed, and that nothing reads, still shows `waiting`.
 
 The built-in patterns ignore case. On the last line they look for:
 
