@@ -9,7 +9,9 @@ use alacritty_terminal::grid::{Dimensions, Grid};
 use alacritty_terminal::index::{Column, Line};
 use alacritty_terminal::term::cell::{Cell, Flags};
 use alacritty_terminal::term::{Config, Osc52, TermMode};
-use alacritty_terminal::vte::ansi::{CursorStyle, Processor};
+use alacritty_terminal::vte::ansi::{
+    CursorStyle, Handler, KeyboardModes, KeyboardModesApplyBehavior, Processor,
+};
 
 use crate::seq::Tracker;
 
@@ -215,10 +217,14 @@ impl Emulator {
         }
         // Switching back clears the alternate grid, hence the copy.
         let alternate = self.term.grid().clone();
+        let keyboard = keyboard_modes(self.mode());
         self.term.swap_alt();
         let result = f(&mut self.term);
         self.term.swap_alt();
         *self.term.grid_mut() = alternate;
+        // Switching keeps only the pushed keyboard flags, not those set directly.
+        self.term
+            .set_keyboard_mode(keyboard, KeyboardModesApplyBehavior::Replace);
         result
     }
 
@@ -303,6 +309,35 @@ impl Emulator {
     pub fn with_primary<R>(&mut self, f: impl FnOnce(&Grid<Cell>) -> R) -> R {
         self.on_primary(|term| f(term.grid()))
     }
+}
+
+/// The kitty keyboard flags of a terminal mode.
+fn keyboard_modes(mode: TermMode) -> KeyboardModes {
+    [
+        (
+            TermMode::DISAMBIGUATE_ESC_CODES,
+            KeyboardModes::DISAMBIGUATE_ESC_CODES,
+        ),
+        (
+            TermMode::REPORT_EVENT_TYPES,
+            KeyboardModes::REPORT_EVENT_TYPES,
+        ),
+        (
+            TermMode::REPORT_ALTERNATE_KEYS,
+            KeyboardModes::REPORT_ALTERNATE_KEYS,
+        ),
+        (
+            TermMode::REPORT_ALL_KEYS_AS_ESC,
+            KeyboardModes::REPORT_ALL_KEYS_AS_ESC,
+        ),
+        (
+            TermMode::REPORT_ASSOCIATED_TEXT,
+            KeyboardModes::REPORT_ASSOCIATED_TEXT,
+        ),
+    ]
+    .into_iter()
+    .filter(|(flag, _)| mode.contains(*flag))
+    .fold(KeyboardModes::NO_MODE, |all, (_, flag)| all | flag)
 }
 
 /// Joins the soft-wrapped rows from `first` to `last` into right-trimmed lines.
@@ -468,5 +503,16 @@ mod tests {
         assert!(emu.skipping);
         emu.feed(b"tail\x07after");
         assert_eq!(emu.last_line(), "after");
+    }
+
+    /// Looking at the primary screen keeps the keyboard flags of the program.
+    #[test]
+    fn keyboard_flags_survive_a_look_at_the_primary_screen() {
+        let mut emu = Emulator::new(5, 20, 10);
+        emu.feed(b"\x1b[?1049h\x1b[=5;1u");
+        let before = emu.mode();
+        assert!(before.contains(TermMode::DISAMBIGUATE_ESC_CODES));
+        emu.with_primary(|_| ());
+        assert_eq!(emu.mode(), before);
     }
 }
