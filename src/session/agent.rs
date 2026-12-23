@@ -22,8 +22,9 @@ use crate::state::Kind;
 const MAX_TEXT: usize = 1 << 20;
 /// Most items in one `send`.
 const MAX_ITEMS: usize = 256;
-/// Pause before Enter, so that full-screen programs do not take it for a paste.
-const ENTER_DELAY: Duration = Duration::from_millis(60);
+/// Pause before Enter, which full-screen programs would else take for a paste,
+/// and around ctrl-c, which makes the terminal drop what was just typed.
+const KEY_DELAY: Duration = Duration::from_millis(60);
 /// Lines returned by `read` without a count.
 const DEFAULT_LINES: u32 = 50;
 /// Most lines returned by `read`.
@@ -77,6 +78,8 @@ pub(super) struct Agent {
     line: Typed,
     /// Absolute row where the next `read --since-last` starts.
     read_mark: u64,
+    /// When the terminal is ready for more keys.
+    settled: Option<Instant>,
     /// Absolute row where `wait --match` starts, once something was sent.
     match_from: Option<u64>,
     waiters: Vec<Waiter>,
@@ -331,7 +334,7 @@ impl Session {
                     Error::new(Code::Usage, format!("unknown key '{name}'"))
                 })?;
                 press(name, full, self.at_shell(), line)?;
-                Ok((bytes, false))
+                Ok((bytes, name == "ctrl-c"))
             }
         }
     }
@@ -390,16 +393,20 @@ impl Session {
 
     /// Queue keystrokes in order and count them as activity.
     fn deliver(&mut self, keys: Vec<Keystrokes>) {
-        let mut at = self
-            .input
-            .last()
-            .map_or_else(Instant::now, |t| t.max(Instant::now()));
+        let earliest = [self.input.last(), self.agent.settled];
+        let now = Instant::now();
+        let mut at = earliest.into_iter().flatten().fold(now, Instant::max);
         for (bytes, pause) in keys {
             if pause {
-                at += ENTER_DELAY;
+                at += KEY_DELAY;
             }
+            let interrupt = bytes == [0x03];
             self.push_input(bytes, at);
+            if interrupt {
+                at += KEY_DELAY;
+            }
         }
+        self.agent.settled = Some(at);
         self.agent.match_from = Some(self.emu.cursor_line() + 1);
         self.status.touch();
     }

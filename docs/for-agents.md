@@ -50,7 +50,7 @@ printf 'cd api\ncargo build\n' | nost send build --stdin --limited
 
 Each `send` must hold a complete command. An open quote is refused.
 
-In limited mode, `enter`, `ctrl-c`, `ctrl-u` and `ctrl-d` are always allowed.
+In limited mode, `enter`, `ctrl-c`, `ctrl-u` and `ctrl-d` are allowed, except at a password prompt or while a handoff waits for the human.
 Arrows, `tab`, `escape`, `space`, `backspace`, `pageup`, `pagedown`, `home` and `end` are allowed only when a program other than the shell is in the foreground.
 
 Other commands:

@@ -223,3 +223,18 @@ fn ended_session_stays_readable() {
     env.ok(&["stop", "work"]);
     assert!(env.names().is_empty());
 }
+
+/// The terminal drops what is typed right around ctrl-c, so the session spaces it.
+#[test]
+fn text_sent_right_after_ctrl_c_is_intact() {
+    let env = Env::new();
+    env.ok(&["new", "work", "-d"]);
+    env.ok(&["wait", "work", "--state", "idle", "--timeout", "5s"]);
+    for i in 0..5 {
+        env.ok(&["send", "work", "echo one\necho two"]);
+        env.ok(&["send", "work", "--key", "ctrl-c"]);
+        env.ok(&["send", "work", &format!("echo in''tact-{i}")]);
+        let text = format!("^intact-{i}");
+        env.ok(&["wait", "work", "--match", &text, "--timeout", "5s"]);
+    }
+}
