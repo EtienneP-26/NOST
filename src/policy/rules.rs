@@ -27,13 +27,61 @@ pub const DEFAULTS: &[&str] = &[
 
 /// Commands that run another command given in their arguments.
 pub const WRAPPERS: &[&str] = &[
-    "env", "nohup", "nice", "time", "timeout", "command", "builtin", "exec", "xargs", "stdbuf",
-    "setsid", "ionice", "busybox", "watch",
+    "env",
+    "nohup",
+    "nice",
+    "time",
+    "timeout",
+    "command",
+    "builtin",
+    "exec",
+    "xargs",
+    "stdbuf",
+    "setsid",
+    "ionice",
+    "busybox",
+    "watch",
+    "gtime",
+    "strace",
+    "ltrace",
+    "valgrind",
+    "perf",
+    "taskset",
+    "chrt",
+    "numactl",
+    "prlimit",
+    "setpriv",
+    "setarch",
+    "linux32",
+    "linux64",
+    "fakeroot",
+    "fakechroot",
+    "eatmydata",
+    "systemd-inhibit",
+    "dbus-run-session",
+    "xvfb-run",
+    "entr",
+    "unbuffer",
+    "chronic",
+    "ifne",
+    "rlwrap",
+    "cpulimit",
+    "catchsegv",
+    "proxychains",
+    "proxychains4",
+    "torsocks",
+    "sshpass",
+    "ccache",
+    "sccache",
+    "nocache",
+    "bear",
 ];
 
 /// Programs that run what they read on their input.
+#[rustfmt::skip]
 const INTERPRETERS: &[&str] = &[
     "sh", "bash", "zsh", "dash", "ksh", "fish", "python", "perl", "ruby", "node", "php", "lua",
+    "bun", "deno",
 ];
 
 /// A deny rule: one command, or several that follow each other in a pipeline.

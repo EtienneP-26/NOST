@@ -46,7 +46,8 @@ const REFUSED: &[&str] = &[
     "hash", "autoload", "zmodload", "bindkey", "bind", "zle", "sched", "fish", "csh", "tcsh",
     "flock", "unshare", "chroot", "nsenter", "runuser", "pkexec", "script", "parallel",
     "systemd-run", "at", "batch", "tmux", "screen", "sudoedit", "vared", "zstyle", "zparseopts",
-    "functions", "compdef", "compctl",
+    "functions", "compdef", "compctl", "gdb", "lldb", "expect", "sg", "newgrp", "run0",
+    "capsh", "start-stop-daemon",
 ];
 #[rustfmt::skip]
 /// Variables that change what the next commands run or where they are.
@@ -719,11 +720,17 @@ impl Walk<'_> {
         if name == "env" && argv[1..].iter().any(split) {
             return no("inline", "'env -S' cannot be analysed");
         }
-        if name != "watch" {
-            return Ok(());
+        runnable(name, &argv[1..])?;
+        let string = name == "entr" && argv[1..].iter().any(|a| short_option(a, 's'));
+        if name == "watch" || string {
+            return self.shell_words(&argv[1..]);
         }
-        // `watch` hands its words to `sh -c`.
-        let mut rest = argv[1..].iter().peekable();
+        Ok(())
+    }
+
+    /// Check the words a wrapper hands to `sh -c`, after its options.
+    fn shell_words(&mut self, args: &[String]) -> Check {
+        let mut rest = args.iter().peekable();
         while let Some(option) = rest.next_if(|a| a.starts_with('-')) {
             if matches!(option.as_str(), "-n" | "--interval") {
                 rest.next();
@@ -844,9 +851,7 @@ fn operand(args: &[String]) -> Result<Operand<'_>, Refusal> {
         }
         if arg.len() > 1 && arg.starts_with(['-', '+']) && arg != "--" {
             command |= shell_option(arg)?;
-            if !arg.starts_with("--") && arg.ends_with(['o', 'O']) {
-                rest.next();
-            }
+            option_values(arg, &mut rest)?;
             continue;
         }
         let arg = if arg == "--" { rest.next() } else { Some(arg) };
@@ -860,6 +865,21 @@ fn operand(args: &[String]) -> Result<Operand<'_>, Refusal> {
         }
     }
     no("shell", "a shell reading its input")
+}
+
+/// Skip one value for each `o` or `O` of a cluster; each must be an option name.
+fn option_values<'a>(arg: &str, rest: &mut impl Iterator<Item = &'a String>) -> Check {
+    if arg.starts_with("--") {
+        return Ok(());
+    }
+    let named = |c: char| c.is_ascii_alphabetic() || "_-".contains(c);
+    for _ in arg.chars().skip(1).filter(|c| matches!(c, 'o' | 'O')) {
+        let value = rest.next();
+        if value.is_some_and(|v| v.starts_with('-') || !v.chars().all(named)) {
+            return no("shell", "shell options that cannot be followed");
+        }
+    }
+    Ok(())
 }
 
 /// Refuse the options that change what a shell reads; `true` for `-c`.
@@ -880,11 +900,43 @@ fn command_position(previous: &str) -> bool {
     exec || (previous.len() > 2 && previous.starts_with("-I"))
 }
 
+/// Whether `arg` is a cluster of short options holding `letter`.
+fn short_option(arg: &str, letter: char) -> bool {
+    arg.starts_with('-') && !arg.starts_with("--") && arg.contains(letter)
+}
+
+/// Refuse the forms of a wrapper that run something not written as words.
+fn runnable(name: &str, args: &[String]) -> Check {
+    const SHELLS: &[&str] = &["fakeroot", "fakechroot", "setarch", "linux32", "linux64"];
+    #[rustfmt::skip]
+    const ARCHES: &[&str] = &[
+        "x86_64", "i386", "i486", "i586", "i686", "linux32", "linux64", "uname26", "aarch64",
+        "arm", "armv7l",
+    ];
+    let command = |a: &String| !a.starts_with('-') && !ARCHES.contains(&a.as_str());
+    if SHELLS.contains(&name) && !args.iter().any(command) {
+        return no("shell", format!("'{name}' would start a shell"));
+    }
+    if name == "strace" && args.iter().any(|a| pipes(a)) {
+        return no("inline", "'strace' writing to a command");
+    }
+    Ok(())
+}
+
+/// Whether a `strace` argument may send its output to a command.
+fn pipes(arg: &str) -> bool {
+    arg.contains('|') || arg.starts_with('!') || arg.contains("o!") || arg.contains("output=!")
+}
+
 /// Check the programs whose arguments can run code.
 fn program(name: &str, args: &[String]) -> Check {
     match name {
         "python" | "perl" | "ruby" | "node" | "php" | "lua" => interpreter(name, args),
         "awk" | "gawk" | "mawk" | "nawk" => awk(args),
+        "bun" => bun(args),
+        "deno" => deno(args),
+        "sed" | "gsed" => sed(args),
+        "printf" | "print" => numeric_format(args),
         "ssh" => ssh(args),
         "git" => git(args),
         "nost" => nost(args),
@@ -970,7 +1022,7 @@ fn options(name: &str) -> (&'static str, &'static [&'static str]) {
         "perl" => ("eE", &["-I", "-M"]),
         "ruby" => ("e", &["-I", "-r"]),
         "node" => ("ep", &["-r"]),
-        "php" => ("r", &["-d"]),
+        "php" => ("rRBE", &["-d"]),
         _ => ("e", &["-l"]),
     }
 }
@@ -978,11 +1030,237 @@ fn options(name: &str) -> (&'static str, &'static [&'static str]) {
 /// Whether an option carries code to run.
 fn inline_code(arg: &str, letters: &str) -> bool {
     if arg.starts_with("--") {
-        return arg.starts_with("--eval") || arg.starts_with("--print");
+        let code = ["--eval", "--print", "--run", "--process-"];
+        return code.iter().any(|o| arg.starts_with(o));
     }
     let cluster = arg.strip_prefix('-').unwrap_or_default();
     let mut flags = cluster.chars().take_while(|c| !"IWXMm".contains(*c));
     flags.any(|c| letters.contains(c))
+}
+
+/// The module written after `-m` in a python option, empty if it is the next word.
+fn python_module<'a>(name: &str, arg: &'a str) -> Option<&'a str> {
+    if name != "python" || arg.starts_with("--") {
+        return None;
+    }
+    let cluster = arg.strip_prefix('-')?;
+    let at = cluster.find(['m', 'c', 'W', 'X'])?;
+    cluster[at..].strip_prefix('m')
+}
+
+/// Refuse the python modules that run code given as words or typed.
+fn python_runs(module: &str) -> Check {
+    if matches!(module, "timeit" | "code" | "asyncio" | "pdb") {
+        return no("inline", format!("'python -m {module}' cannot be analysed"));
+    }
+    Ok(())
+}
+
+/// Refuse the inline code of `bun`, whose options come before the script.
+fn bun(args: &[String]) -> Check {
+    let mut options = args
+        .iter()
+        .filter(|a| *a != "run")
+        .take_while(|a| a.starts_with('-'));
+    if options.any(|a| a == "-" || inline_code(a, "ep")) {
+        return no("inline", "inline code cannot be analysed");
+    }
+    Ok(())
+}
+
+/// Refuse the `deno` commands that run code given as words or typed.
+fn deno(args: &[String]) -> Check {
+    let command = args.iter().find(|a| !a.starts_with('-'));
+    let typed = args.iter().any(|a| a == "-");
+    if typed || command.is_some_and(|c| c == "eval" || c == "repl") {
+        return no("inline", "inline code cannot be analysed");
+    }
+    Ok(())
+}
+
+/// Whether a format prints a number, which zsh reads as arithmetic.
+fn prints_number(format: &str) -> bool {
+    // `%%` is a plain percent sign.
+    let format = format.replace("%%", "");
+    format.split('%').skip(1).any(|part| {
+        let rest = part.trim_start_matches(|c: char| "-+ #.'0123456789lhq".contains(c));
+        rest.starts_with(|c: char| "diouxXfFeEgGaA*".contains(c))
+    })
+}
+
+/// Refuse a substitution in an array index given to a number format.
+fn numeric_format(args: &[String]) -> Check {
+    let runs = |a: &String| a.contains('[') && (a.contains("$(") || a.contains('`'));
+    if args.iter().any(|a| prints_number(a)) && args.iter().any(runs) {
+        return no("arithmetic", "a number that runs a command");
+    }
+    Ok(())
+}
+
+/// The scripts given to `sed`; a script file must be one that exists to be read.
+fn sed_scripts(args: &[String]) -> Result<Vec<&str>, Refusal> {
+    let (mut scripts, mut operands, mut filed) = (Vec::new(), Vec::new(), false);
+    let mut rest = args.iter().map(String::as_str);
+    while let Some(arg) = rest.next() {
+        if arg == "--" {
+            operands.extend(rest.by_ref());
+        } else if let Some((letter, attached)) = sed_option(arg) {
+            let value = attached.or_else(|| rest.next()).unwrap_or_default();
+            filed |= sed_value(letter, value, &mut scripts)?;
+        } else if !arg.starts_with('-') {
+            operands.push(arg);
+        }
+    }
+    if scripts.is_empty() && !filed {
+        scripts.extend(operands.first());
+    }
+    Ok(scripts)
+}
+
+/// Take the value of a `sed` option; `true` if it names a script file.
+fn sed_value<'a>(
+    letter: char,
+    value: &'a str,
+    scripts: &mut Vec<&'a str>,
+) -> Result<bool, Refusal> {
+    if letter == 'f' && unseen(value) {
+        return no("inline", "a 'sed' script that is not seen");
+    }
+    if letter == 'e' {
+        scripts.push(value);
+    }
+    Ok(letter == 'f')
+}
+
+/// The `e`, `f` or `l` option in `arg`, with its value if attached.
+fn sed_option(arg: &str) -> Option<(char, Option<&str>)> {
+    if let Some(long) = arg.strip_prefix("--") {
+        let (name, value) = match long.split_once('=') {
+            Some((name, value)) => (name, Some(value)),
+            None => (long, None),
+        };
+        // Each long option, its letter and its shortest abbreviation.
+        let known = [
+            ("expression", 'e', 1),
+            ("file", 'f', 2),
+            ("line-length", 'l', 1),
+        ];
+        let mut found = known.iter();
+        let found = found.find(|(full, _, least)| name.len() >= *least && full.starts_with(name));
+        return found.map(|&(_, letter, _)| (letter, value));
+    }
+    let cluster = arg.strip_prefix('-')?;
+    // What follows `i` is a suffix for the backup.
+    let at = cluster.find(['e', 'f', 'l', 'i'])?;
+    let letter = cluster[at..].chars().next().filter(|&c| c != 'i')?;
+    let value = &cluster[at + 1..];
+    Some((letter, (!value.is_empty()).then_some(value)))
+}
+
+/// Refuse a `sed` script that runs commands, or that cannot be read.
+fn sed(args: &[String]) -> Check {
+    // Several `-e` make one script, one line each.
+    let script = sed_scripts(args)?.join("\n");
+    let mut chars = script.chars().peekable();
+    while sed_command(&mut chars)? {}
+    Ok(())
+}
+
+/// The characters of a `sed` script still to be read.
+type Script<'a> = std::iter::Peekable<std::str::Chars<'a>>;
+
+/// Skip up to one of `ends`, which stays.
+fn skip_to(chars: &mut Script, ends: &str) {
+    while chars.next_if(|c| !ends.contains(*c)).is_some() {}
+}
+
+/// Skip a part closed by `delimiter`, where a backslash escapes; `false` if not closed.
+fn skip_part(chars: &mut Script, delimiter: char) -> bool {
+    while let Some(c) = chars.next() {
+        if c == delimiter {
+            return true;
+        }
+        if c == '\\' {
+            chars.next();
+        }
+    }
+    false
+}
+
+/// Skip the addresses before a command; `false` if one is not closed.
+fn sed_address(chars: &mut Script) -> bool {
+    loop {
+        while chars
+            .next_if(|c| " \t0123456789$,+~!IM".contains(*c))
+            .is_some()
+        {}
+        let delimiter = match chars.next_if(|c| matches!(c, '/' | '\\')) {
+            Some('/') => Some('/'),
+            Some(_) => chars.next(),
+            None => return true,
+        };
+        if !delimiter.is_some_and(|d| skip_part(chars, d)) {
+            return false;
+        }
+    }
+}
+
+/// A `sed` script that is not understood.
+fn unread() -> Check {
+    no("inline", "a 'sed' script that cannot be read")
+}
+
+/// Read one command of a `sed` script; `false` at its end.
+fn sed_command(chars: &mut Script) -> Result<bool, Refusal> {
+    while chars.next_if(|c| " \t\n;{}".contains(*c)).is_some() {}
+    if !sed_address(chars) {
+        unread()?;
+    }
+    let Some(command) = chars.next() else {
+        return Ok(false);
+    };
+    match command {
+        's' => sed_substitute(chars)?,
+        'y' => sed_parts(chars)?,
+        // Text, a file name or a comment takes the rest of the line.
+        'a' | 'i' | 'c' | 'r' | 'R' | 'w' | 'W' | '#' => sed_text(chars),
+        'b' | 't' | 'T' | ':' | 'q' | 'Q' | 'l' | 'L' | 'v' => skip_to(chars, ";\n}"),
+        'e' => return no("inline", "a 'sed' script that runs commands"),
+        c if "dDgGhHnNpPxz=F{};\n".contains(c) => {}
+        _ => unread()?,
+    }
+    Ok(true)
+}
+
+/// Skip the rest of a line, and the lines a final backslash joins to it.
+fn sed_text(chars: &mut Script) {
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => drop(chars.next()),
+            '\n' => return,
+            _ => {}
+        }
+    }
+}
+
+/// Skip the delimiter and the two parts of `s` or `y`.
+fn sed_parts(chars: &mut Script) -> Check {
+    let delimiter = chars.next();
+    let closed = delimiter.is_some_and(|d| skip_part(chars, d) && skip_part(chars, d));
+    if closed { Ok(()) } else { unread() }
+}
+
+/// Read an `s` command and refuse its `e` flag.
+fn sed_substitute(chars: &mut Script) -> Check {
+    sed_parts(chars)?;
+    while let Some(flag) = chars.next_if(|c| !";\n}#".contains(*c)) {
+        match flag {
+            'e' => return no("inline", "a 'sed' substitution that runs commands"),
+            'w' => skip_to(chars, "\n"),
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// Refuse inline code, and an interpreter that reads its input.
@@ -990,8 +1268,14 @@ fn interpreter(name: &str, args: &[String]) -> Check {
     let (letters, valued) = options(name);
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
-        let module = name == "python" && arg.starts_with("-m");
-        if module || matches!(arg.as_str(), "--version" | "--help" | "-V" | "-v") {
+        if let Some(module) = python_module(name, arg) {
+            let module = match module {
+                "" => rest.next().map_or("", String::as_str),
+                attached => attached,
+            };
+            return python_runs(module);
+        }
+        if matches!(arg.as_str(), "--version" | "--help" | "-V" | "-v") {
             return Ok(());
         }
         if valued.contains(&arg.as_str()) {
@@ -1179,6 +1463,30 @@ mod tests {
         "print -l a b",
         "find . -name sh",
         "grep -r . src",
+        "bash -euo pipefail -c 'cargo test'",
+        "bash -o errexit scripts/build.sh",
+        "strace -f -e trace=openat cargo test",
+        "taskset -c 0 make",
+        "fakeroot make install",
+        "setarch x86_64 -R make",
+        "ls src | entr -r cargo test",
+        "ls src | entr -s 'cargo test && ls'",
+        "sed -n '1,10p' file.txt",
+        "sed -n '1,/end/{n;p};$!N' file.txt",
+        "sed -E -e 's/e+/e/g' -e '2,+3{/^#/d}' file.txt",
+        "sed -i.bak 's#old/e#new/e#2' file.txt",
+        "sed --expression='$a\\ end' file.txt",
+        "sed 's/a/b/w changed.txt' file.txt",
+        "sed -n '\\|x|I p;y/abc/def/;$!N' file.txt",
+        "sed -f fix.sed file.txt",
+        "python3 -mpytest -q",
+        "php -f script.php",
+        "bun run build",
+        "bun test",
+        "deno test",
+        "printf '%d files\\n' 3",
+        "printf '%s\\n' 'a[$(date)]'",
+        "printf '100%% [$(x)]'",
     ];
 
     /// Attempts to get around the rules, and what cannot be analysed.
@@ -1361,6 +1669,58 @@ mod tests {
         "for x (a) rm -rf x",
         "repeat 2 rm -rf x",
         "zstyle -e ':x' y 'rm -rf x'",
+        "bash -oc pipefail 'rm -rf x'",
+        "bash -Oc extglob 'rm -rf x'",
+        "bash -ooc errexit pipefail 'rm -rf x'",
+        "zsh -oerrexit -c 'rm -rf x'",
+        "strace rm -rf x",
+        "strace -o '|rm x' ls",
+        "strace '-fo!rm x' ls",
+        "ltrace -f rm -rf x",
+        "taskset 1 rm -rf x",
+        "chrt -i 0 rm -rf x",
+        "setarch x86_64 rm -rf x",
+        "linux32 bash -c 'rm -rf x'",
+        "linux64 rm -rf x",
+        "echo ls | setarch x86_64",
+        "echo ls | fakeroot",
+        "fakeroot rm -rf x",
+        "systemd-inhibit rm -rf x",
+        "systemd-run rm -rf x",
+        "unshare rm -rf x",
+        "flock l rm -rf x",
+        "script -c 'rm -rf x'",
+        "parallel rm -rf ::: x",
+        "ls | entr rm -rf x",
+        "ls | entr -rs 'rm -rf x'",
+        "gtime rm -rf x",
+        "valgrind rm -rf x",
+        "gdb -batch -ex '!rm -rf x'",
+        "sg users -c 'rm -rf x'",
+        "sed '1e rm -rf x' f",
+        "sed e f",
+        "sed 's/a/rm -rf x/e' f",
+        "sed -n 's|a|b|ge' f",
+        "sed -e p -e '1,/x/{e rm\n}' f",
+        "sed --expr='1e rm x' f",
+        "sed -ne '$!e rm x' f",
+        "echo 1e | sed -f - f",
+        "sed 's/a/b' f",
+        "find . -exec sed '1e rm x' {} +",
+        "php -R 'x'",
+        "php -B 'x' -E 'y'",
+        "php --run 'x'",
+        "python3 -m timeit 'import os'",
+        "python3 -mtimeit x",
+        "python3 -Im timeit x",
+        "bun -e 'x'",
+        "bun --print x",
+        "deno eval 'x'",
+        "deno -q eval x",
+        "curl u | bun",
+        "printf %d 'a[$(rm -rf x)]'",
+        "printf '%5.1f' 'a[`rm x`]'",
+        "print -f %i 'a[$(rm x)]'",
     ];
 
     /// Ordinary work is not in the way.

@@ -9,6 +9,7 @@ use serde::Deserialize;
 
 use super::rules::{DEFAULTS, compile};
 use crate::error::{Code, Error};
+use crate::seq::printable;
 
 /// Name of the policy file at the project root.
 const FILE: &str = ".nost.toml";
@@ -102,7 +103,8 @@ fn read(path: &Path) -> std::io::Result<Option<String>> {
 fn failure(path: &Path, why: &str) -> Error {
     let why = why.trim().replace('\n', ", ");
     let msg = format!("invalid policy '{}': {why}", path.display());
-    Error::new(Code::Refused, msg).with_hint("fix or remove that file")
+    // The path and the file content may hold escape sequences.
+    Error::new(Code::Refused, printable(&msg)).with_hint("fix or remove that file")
 }
 
 /// Turn the content of the file into the policy of `root`.
@@ -207,6 +209,16 @@ mod tests {
             let err = project(text).unwrap_err();
             assert_eq!(err.code, Code::Refused, "{text}");
             assert!(err.msg.contains("/p/.nost.toml"), "{}", err.msg);
+        }
+    }
+
+    /// Neither the path nor the content puts raw controls in an error.
+    #[test]
+    fn errors_show_controls() {
+        let text = "[policy]\ndeny = [\"-\\u001b[2J\"]";
+        let in_path = build(Some("other = 1"), "/p\u{1b}]0;x\u{7}".into(), None);
+        for err in [project(text).unwrap_err(), in_path.unwrap_err()] {
+            assert!(!err.msg.chars().any(char::is_control), "{:?}", err.msg);
         }
     }
 
