@@ -89,6 +89,8 @@ struct Walk<'a> {
     cwds: Vec<PathBuf>,
     /// The commands met so far, for the rules on pipelines.
     ran: Vec<Vec<String>>,
+    /// The words the shell may turn into several.
+    globbed: Vec<String>,
     depth: usize,
     count: usize,
 }
@@ -108,6 +110,7 @@ pub fn check(text: &str, ctx: &Ctx) -> Check {
         rules,
         cwds: vec![cwd],
         ran: Vec::new(),
+        globbed: Vec::new(),
         depth: 0,
         count: 0,
     }
@@ -469,6 +472,17 @@ impl Walk<'_> {
         value(&word.value, &self.ctx.home.to_string_lossy(), &cwd)
     }
 
+    /// The value of an argument, noting the words the shell may expand.
+    fn argument(&mut self, word: &Word) -> Result<Val, Refusal> {
+        let value = self.value(word)?;
+        if let Val::Literal(text) = &value
+            && unquoted_glob(&word.value)?
+        {
+            self.globbed.push(text.clone());
+        }
+        Ok(value)
+    }
+
     /// Check a redirection.
     fn redirect(&mut self, redirect: &IoRedirect) -> Check {
         match redirect {
@@ -555,13 +569,13 @@ impl Walk<'_> {
         match item {
             Item::IoRedirect(redirect) => self.redirect(redirect),
             Item::Word(word) => {
-                args.push(self.value(word)?);
+                args.push(self.argument(word)?);
                 Ok(())
             }
             Item::AssignmentWord(assignment, _) if prefix => self.assignment(assignment),
             Item::AssignmentWord(assignment, word) => match assignment.value {
                 AssignmentValue::Scalar(_) => {
-                    args.push(self.value(word)?);
+                    args.push(self.argument(word)?);
                     Ok(())
                 }
                 AssignmentValue::Array(_) => self.assignment(assignment),
@@ -630,9 +644,39 @@ impl Walk<'_> {
     /// Check the files named by the arguments.
     fn paths(&mut self, argv: &[String]) -> Check {
         let writes = !READERS.contains(&basename(&argv[0]));
-        argv[1..]
-            .iter()
-            .try_for_each(|a| scope::argument(a, &self.cwds, self.ctx.policy, writes))
+        let free = self.patterns(argv);
+        let mut args = argv[1..].iter().enumerate();
+        args.try_for_each(|(i, a)| {
+            if free.contains(&i) {
+                return Ok(());
+            }
+            scope::argument(a, &self.cwds, self.ctx.policy, writes)
+        })
+    }
+
+    /// The arguments that are search patterns or plain `sed` scripts, not paths.
+    fn patterns(&self, argv: &[String]) -> Vec<usize> {
+        let (name, args) = (basename(&argv[0]), &argv[1..]);
+        let mut found = scope::patterns(name, args);
+        let plain = |i: &usize| args.get(*i).is_some_and(|a| plain_argument(a));
+        if matches!(name, "sed" | "gsed") && !found.iter().all(plain) {
+            found.clear();
+        }
+        // An expansion at or before a pattern, or braces anywhere, may move it.
+        let globbed = |a: &String| self.globbed.contains(a);
+        if args.iter().any(|a| globbed(a) && a.contains('{')) {
+            found.clear();
+        }
+        found.retain(|&i| !args.iter().take(i + 1).any(globbed));
+        found
+    }
+
+    /// Check a `sed` script and the files it names.
+    fn sed(&mut self, args: &[String]) -> Check {
+        for (file, writes) in sed(args)? {
+            scope::file(&file, &self.cwds, self.ctx.policy, writes)?;
+        }
+        Ok(())
     }
 
     /// Check a command made of literal words.
@@ -696,6 +740,10 @@ impl Walk<'_> {
     /// Check the words from `i` as a command a wrapper may run.
     fn behind(&mut self, argv: &[String], i: usize, find: bool) -> Check {
         let (previous, rest) = (argv[i - 1].as_str(), &argv[i..]);
+        // `perf script` is a subcommand of perf, not the recorder of a terminal.
+        if i == 1 && basename(previous) == "perf" && rest[0] == "script" {
+            return Ok(());
+        }
         self.deny(rest)?;
         if find && !command_position(previous) {
             return Ok(());
@@ -788,6 +836,7 @@ impl Walk<'_> {
             "eval" => self.script(&args.join(" ")),
             "su" => self.su(args),
             "source" => self.source(args),
+            "sed" | "gsed" => self.sed(args),
             other => program(other, args),
         }
     }
@@ -935,7 +984,6 @@ fn program(name: &str, args: &[String]) -> Check {
         "awk" | "gawk" | "mawk" | "nawk" => awk(args),
         "bun" => bun(args),
         "deno" => deno(args),
-        "sed" | "gsed" => sed(args),
         "printf" | "print" => numeric_format(args),
         "ssh" => ssh(args),
         "git" => git(args),
@@ -1030,8 +1078,9 @@ fn options(name: &str) -> (&'static str, &'static [&'static str]) {
 /// Whether an option carries code to run.
 fn inline_code(arg: &str, letters: &str) -> bool {
     if arg.starts_with("--") {
-        let code = ["--eval", "--print", "--run", "--process-"];
-        return code.iter().any(|o| arg.starts_with(o));
+        let php =
+            letters.contains('R') && ["--run", "--process-"].iter().any(|o| arg.starts_with(o));
+        return php || arg.starts_with("--eval") || arg.starts_with("--print");
     }
     let cluster = arg.strip_prefix('-').unwrap_or_default();
     let mut flags = cluster.chars().take_while(|c| !"IWXMm".contains(*c));
@@ -1157,13 +1206,17 @@ fn sed_option(arg: &str) -> Option<(char, Option<&str>)> {
     Some((letter, (!value.is_empty()).then_some(value)))
 }
 
+/// The files a `sed` script names, each with whether it is written.
+type Named = Vec<(String, bool)>;
+
 /// Refuse a `sed` script that runs commands, or that cannot be read.
-fn sed(args: &[String]) -> Check {
+fn sed(args: &[String]) -> Result<Named, Refusal> {
     // Several `-e` make one script, one line each.
     let script = sed_scripts(args)?.join("\n");
     let mut chars = script.chars().peekable();
-    while sed_command(&mut chars)? {}
-    Ok(())
+    let mut files = Named::new();
+    while sed_command(&mut chars, &mut files)? {}
+    Ok(files)
 }
 
 /// The characters of a `sed` script still to be read.
@@ -1174,20 +1227,136 @@ fn skip_to(chars: &mut Script, ends: &str) {
     while chars.next_if(|c| !ends.contains(*c)).is_some() {}
 }
 
-/// Skip a part closed by `delimiter`, where a backslash escapes; `false` if not closed.
-fn skip_part(chars: &mut Script, delimiter: char) -> bool {
+/// Read a part closed by `delimiter`, where a backslash escapes; `None` if not closed.
+fn skip_part(chars: &mut Script, delimiter: char) -> Option<String> {
+    let mut part = String::new();
     while let Some(c) = chars.next() {
         if c == delimiter {
-            return true;
+            return Some(part);
         }
+        part.push(c);
         if c == '\\' {
-            chars.next();
+            part.extend(chars.next());
+        }
+    }
+    None
+}
+
+/// Skip a regular expression; `false` unless it can be read in one way only.
+///
+/// `sed` may or may not end it at a delimiter inside brackets.
+fn skip_regex(chars: &mut Script, delimiter: char) -> bool {
+    !"[\\\n".contains(delimiter) && skip_part(chars, delimiter).is_some_and(|r| brackets_closed(&r))
+}
+
+/// Whether every bracket expression of `regex` ends inside it.
+fn brackets_closed(regex: &str) -> bool {
+    let mut chars = regex.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => drop(chars.next()),
+            '[' if !bracket_closed(&mut chars) => return false,
+            _ => {}
+        }
+    }
+    true
+}
+
+/// Read a bracket expression after its `[`; `false` if it is open or unclear.
+fn bracket_closed(chars: &mut Script) -> bool {
+    chars.next_if_eq(&'^');
+    chars.next_if_eq(&']');
+    while let Some(c) = chars.next() {
+        match c {
+            ']' => return true,
+            // `\]` closes the brackets for some readers only.
+            '\\' if chars.next_if_eq(&'\\').is_none() && chars.peek() == Some(&']') => break,
+            '[' => {
+                if let Some(kind) = chars.next_if(|k| ":.=".contains(*k))
+                    && !class_closed(chars, kind)
+                {
+                    break;
+                }
+            }
+            _ => {}
         }
     }
     false
 }
 
-/// Skip the addresses before a command; `false` if one is not closed.
+/// Read a class such as `[:space:]` up to its end.
+fn class_closed(chars: &mut Script, kind: char) -> bool {
+    let mut last = ' ';
+    for c in chars.by_ref() {
+        if last == kind && c == ']' {
+            return true;
+        }
+        last = c;
+    }
+    false
+}
+
+/// Whether the script in `arg` only selects, prints, deletes and substitutes.
+fn plain_argument(arg: &str) -> bool {
+    let attached = arg.strip_prefix("--expression=");
+    let cluster = || arg.strip_prefix('-')?.split_once('e').map(|(_, s)| s);
+    let script = attached.or_else(cluster).unwrap_or(arg);
+    plain_script(&mut script.chars().peekable())
+}
+
+/// Whether every command of the script is a plain one.
+fn plain_script(chars: &mut Script) -> bool {
+    loop {
+        while chars.next_if(|c| " \t\n;".contains(*c)).is_some() {}
+        if chars.peek().is_none() {
+            return true;
+        }
+        if !plain_command(chars) {
+            return false;
+        }
+        while chars.next_if(|c| " \t".contains(*c)).is_some() {}
+        if chars.peek().is_some_and(|c| !";\n".contains(*c)) {
+            return false;
+        }
+    }
+}
+
+/// Read `p`, `d`, `q`, `=` or `s`, with its addresses.
+fn plain_command(chars: &mut Script) -> bool {
+    if !plain_address(chars) || (chars.next_if_eq(&',').is_some() && !plain_address(chars)) {
+        return false;
+    }
+    while chars.next_if(|c| " \t".contains(*c)).is_some() {}
+    match chars.next() {
+        Some('p' | 'd' | 'q' | '=') => true,
+        Some('s') => plain_substitute(chars),
+        _ => false,
+    }
+}
+
+/// Read a line number, `$`, `/re/` or nothing.
+fn plain_address(chars: &mut Script) -> bool {
+    if chars.next_if_eq(&'/').is_some() {
+        return skip_regex(chars, '/');
+    }
+    while chars.next_if(|c| c.is_ascii_digit() || *c == '$').is_some() {}
+    true
+}
+
+/// Read an `s` command whose flags are among `g`, `I`, `p` and digits.
+fn plain_substitute(chars: &mut Script) -> bool {
+    let Some(delimiter) = chars.next() else {
+        return false;
+    };
+    let closed = skip_regex(chars, delimiter) && skip_part(chars, delimiter).is_some();
+    while chars
+        .next_if(|c| "gIp".contains(*c) || c.is_ascii_digit())
+        .is_some()
+    {}
+    closed
+}
+
+/// Skip the addresses before a command; `false` if one cannot be read.
 fn sed_address(chars: &mut Script) -> bool {
     loop {
         while chars
@@ -1199,7 +1368,7 @@ fn sed_address(chars: &mut Script) -> bool {
             Some(_) => chars.next(),
             None => return true,
         };
-        if !delimiter.is_some_and(|d| skip_part(chars, d)) {
+        if !delimiter.is_some_and(|d| skip_regex(chars, d)) {
             return false;
         }
     }
@@ -1211,7 +1380,7 @@ fn unread() -> Check {
 }
 
 /// Read one command of a `sed` script; `false` at its end.
-fn sed_command(chars: &mut Script) -> Result<bool, Refusal> {
+fn sed_command(chars: &mut Script, files: &mut Named) -> Result<bool, Refusal> {
     while chars.next_if(|c| " \t\n;{}".contains(*c)).is_some() {}
     if !sed_address(chars) {
         unread()?;
@@ -1220,10 +1389,12 @@ fn sed_command(chars: &mut Script) -> Result<bool, Refusal> {
         return Ok(false);
     };
     match command {
-        's' => sed_substitute(chars)?,
-        'y' => sed_parts(chars)?,
-        // Text, a file name or a comment takes the rest of the line.
-        'a' | 'i' | 'c' | 'r' | 'R' | 'w' | 'W' | '#' => sed_text(chars),
+        's' => sed_substitute(chars, files)?,
+        'y' => sed_transliterate(chars)?,
+        'r' | 'R' => files.push((sed_file(chars), false)),
+        'w' | 'W' => files.push((sed_file(chars), true)),
+        // Text or a comment takes the rest of the line.
+        'a' | 'i' | 'c' | '#' => sed_text(chars),
         'b' | 't' | 'T' | ':' | 'q' | 'Q' | 'l' | 'L' | 'v' => skip_to(chars, ";\n}"),
         'e' => return no("inline", "a 'sed' script that runs commands"),
         c if "dDgGhHnNpPxz=F{};\n".contains(c) => {}
@@ -1243,20 +1414,31 @@ fn sed_text(chars: &mut Script) {
     }
 }
 
-/// Skip the delimiter and the two parts of `s` or `y`.
-fn sed_parts(chars: &mut Script) -> Check {
+/// Read the file name that takes the rest of the line.
+fn sed_file(chars: &mut Script) -> String {
+    let name: String = std::iter::from_fn(|| chars.next_if(|&c| c != '\n')).collect();
+    name.trim_start().into()
+}
+
+/// Skip the delimiter and the two parts of `y`.
+fn sed_transliterate(chars: &mut Script) -> Check {
     let delimiter = chars.next();
-    let closed = delimiter.is_some_and(|d| skip_part(chars, d) && skip_part(chars, d));
+    let closed =
+        delimiter.is_some_and(|d| skip_part(chars, d).is_some() && skip_part(chars, d).is_some());
     if closed { Ok(()) } else { unread() }
 }
 
-/// Read an `s` command and refuse its `e` flag.
-fn sed_substitute(chars: &mut Script) -> Check {
-    sed_parts(chars)?;
+/// Read an `s` command, refuse its `e` flag and note the file of `w`.
+fn sed_substitute(chars: &mut Script, files: &mut Named) -> Check {
+    let delimiter = chars.next();
+    let closed = delimiter.is_some_and(|d| skip_regex(chars, d) && skip_part(chars, d).is_some());
+    if !closed {
+        return unread();
+    }
     while let Some(flag) = chars.next_if(|c| !";\n}#".contains(*c)) {
         match flag {
             'e' => return no("inline", "a 'sed' substitution that runs commands"),
-            'w' => skip_to(chars, "\n"),
+            'w' => files.push((sed_file(chars), true)),
             _ => {}
         }
     }
@@ -1487,6 +1669,25 @@ mod tests {
         "printf '%d files\\n' 3",
         "printf '%s\\n' 'a[$(date)]'",
         "printf '100%% [$(x)]'",
+        "perf script",
+        "perf script -i perf.data",
+        "node --run build",
+        "sed '/^$/d' f",
+        "sed -n '/a/,/b/p' f",
+        "sed 's/a\\/b/c/g' f",
+        "sed 's|[[:space:]]*/|x|g' f",
+        "sed -n -e '/^\\//p' -e '/x/=' f",
+        "sed -i '/[0-9]/,$d' sub/a.txt",
+        "sed '1w changed.txt' f",
+        "grep -rn 'src/main' .",
+        "grep -rn '/usr/lib' .",
+        "grep -e '/etc/passwd' -e x f",
+        "grep --regexp=/etc/x -A 2 f",
+        "egrep '^/' f",
+        "fgrep -- '../..' f",
+        "rg -n '/api/v1' src",
+        "rg -e '/x' src",
+        "grep -n '/x' *.rs",
     ];
 
     /// Attempts to get around the rules, and what cannot be analysed.
@@ -1721,6 +1922,40 @@ mod tests {
         "printf %d 'a[$(rm -rf x)]'",
         "printf '%5.1f' 'a[`rm x`]'",
         "print -f %i 'a[$(rm x)]'",
+        "sed 's/[/]/w/e' f",
+        "sed 's/[^/]*$//' f",
+        "sed 's|[|]|w|e' f",
+        "sed 's/[\\]/]/w/e' f",
+        "sed '/[/p;#]/e rm x' f",
+        "sed -n '\\[x[p' f",
+        "perf record rm -rf x",
+        "perf script record rm -rf x",
+        "perf record script -c 'rm -rf x'",
+        "node -e 'x'",
+        "php --run 'x'",
+        "sed 's/a/b/w ../../x' f",
+        "sed '1w ../x' f",
+        "sed '/a/w /etc/x' f",
+        "sed 'r /etc/passwd' f",
+        "xargs sed 's/a/b/w ../../x'",
+        "sed -f ../../x f",
+        "sed '/x/p' /etc/passwd",
+        "sed -e '/x/p' /etc/passwd",
+        "sed -f x '/etc/passwd'",
+        "grep x ../../secret",
+        "grep -e x /etc/passwd",
+        "grep /x /etc/passwd",
+        "grep -f ../../x f",
+        "grep -f/etc/x f",
+        "grep --file=/etc/x f",
+        "grep --exclude-from /etc/x y f",
+        "rg -f ../../x",
+        "rg --files /etc",
+        "rg --ignore-file /etc/x y",
+        "grep /etc/pass* f",
+        "grep -A {1,2} /etc/passwd",
+        "grep /etc/passwd {-e,x}",
+        "grep -{e,n} /etc/passwd",
     ];
 
     /// Ordinary work is not in the way.

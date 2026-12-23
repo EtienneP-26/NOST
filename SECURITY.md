@@ -57,6 +57,7 @@ The policy lives in `.nost.toml`. See `nost policy show` and [the agent guide](d
 
 ### What gets through the parser
 
+- **Search patterns are not paths.** The pattern of `grep` or `rg` and a plain `sed` script are not checked against the project. The files are.
 - **The lists cannot be complete.** Wrappers (`strace`, `taskset`), interpreters and options that run code are recognised by name. A new or unlisted one passes, and so may a new option of a listed one. This is a limit of any text filter: it cannot be closed for good.
 - **`echo x | xargs rm`.** Arguments that arrive on standard input are not seen, so neither paths nor flags are checked. `rm` without `-rf` is not denied.
 - **Options that run commands**, such as `tar --to-command` or `git config` (pager, hooks, SSH command). Only some are refused.
