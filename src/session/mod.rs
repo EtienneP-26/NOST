@@ -327,7 +327,36 @@ fn argv(command: Option<&[String]>) -> Result<Vec<OsString>, Error> {
     }
 }
 
-/// A session is a shell when it runs no command or a lone known shell.
+/// Whether the options of a shell leave it reading the terminal: no script, no `-c`.
+fn interactive(options: &[String]) -> bool {
+    let mut options = options.iter();
+    while let Some(option) = options.next() {
+        match option.as_str() {
+            "--" | "-" => return options.next().is_none(),
+            "--rcfile" | "--init-file" => {
+                options.next();
+            }
+            long if long.starts_with("--") => {
+                if long.starts_with("--command") {
+                    return false;
+                }
+            }
+            short if short.starts_with(['-', '+']) => {
+                if short.contains('c') {
+                    return false;
+                }
+                // `-o name` and `-O name` take the next word.
+                if short.ends_with(['o', 'O']) {
+                    options.next();
+                }
+            }
+            _ => return false,
+        }
+    }
+    true
+}
+
+/// A session is a shell when it runs no command or an interactive known shell.
 fn kind(command: Option<&[String]>) -> Kind {
     let shell = |program: &String| {
         let name = Path::new(program).file_name().and_then(|n| n.to_str());
@@ -335,7 +364,7 @@ fn kind(command: Option<&[String]>) -> Kind {
     };
     match command {
         None => Kind::Shell,
-        Some([program]) if shell(program) => Kind::Shell,
+        Some([program, options @ ..]) if shell(program) && interactive(options) => Kind::Shell,
         Some(_) => Kind::Command,
     }
 }
@@ -690,7 +719,7 @@ impl Session {
             return;
         }
         (self.rows, self.cols) = (rows, cols);
-        self.emu.resize(rows, cols);
+        self.resize_screen(rows, cols);
         self.tracker.resized();
         if let Err(e) = self.pty.resize(rows, cols) {
             eprintln!("nost session: cannot resize the terminal: {e}");
@@ -776,8 +805,9 @@ impl Session {
     /// What the session would be after `quiet` without output.
     fn classify(&mut self, quiet: Duration) -> (State, Option<String>) {
         let (echo, canonical) = self.sample_echo();
-        let last_line = self.emu.last_line();
-        let mut bottom = self.emu.screen_text();
+        let mut bottom = self.unanswered_screen();
+        let cursor = self.emu.grid().cursor.point.line.0.max(0) as usize;
+        let last_line = bottom.get(cursor).cloned().unwrap_or_default();
         bottom.retain(|row| !row.is_empty());
         let probe = Probe {
             exit: self.exit,

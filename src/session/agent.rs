@@ -16,7 +16,7 @@ use crate::policy::load::{self, Policy};
 use crate::proto::{self, Reply, SendItem, State, WaitCond, WaitOutcome};
 use crate::seq::{self, printable};
 use crate::spawn::SessionSpec;
-use crate::state::Kind;
+use crate::state::{Kind, Prompt};
 
 /// Most text one `send` may carry, and most unentered text kept, in bytes.
 const MAX_TEXT: usize = 1 << 20;
@@ -45,6 +45,8 @@ const PREFILL_QUIET: Duration = Duration::from_millis(100);
 /// Longest handoff command and note, in bytes.
 const MAX_COMMAND: usize = 64 << 10;
 const MAX_NOTE: usize = 4 << 10;
+/// Last bytes of a typed line that are remembered, to see a trailing backslash.
+const TYPED_TAIL: usize = 64;
 
 /// What is known of the line being typed.
 #[derive(Clone, Default)]
@@ -53,6 +55,23 @@ struct Typed {
     pending: String,
     /// The line holds something that was not checked.
     dirty: bool,
+    /// A checked command that changes directory was entered, and the shell
+    /// has not been seen back at its prompt.
+    moved: bool,
+}
+
+impl Typed {
+    /// The line was entered: remember whether that moves the shell.
+    fn entered(&mut self) {
+        self.moved |= changes_dir(&self.pending);
+        self.dropped();
+    }
+
+    /// The line is empty again.
+    fn dropped(&mut self) {
+        self.pending.clear();
+        self.dirty = false;
+    }
 }
 
 /// Bytes to type, and whether a pause comes first.
@@ -76,6 +95,12 @@ struct Waiter {
 #[derive(Default)]
 pub(super) struct Agent {
     line: Typed,
+    /// End of the line a person is typing.
+    typed: Vec<u8>,
+    /// A person answered, and the prompts on screen are still to be noted.
+    answering: bool,
+    /// Prompts that were on screen when input answered them.
+    answered: Vec<Prompt>,
     /// Absolute row where the next `read --since-last` starts.
     read_mark: u64,
     /// When the terminal is ready for more keys.
@@ -102,11 +127,54 @@ impl Agent {
             return;
         }
         self.prefill = None;
-        self.line.dirty = true;
-        if matches!(data.last(), Some(b'\r' | b'\n' | 0x03 | 0x15)) {
-            self.line = Typed::default();
+        self.answering |= answers(data);
+        data.iter().for_each(|&byte| self.human_byte(byte));
+    }
+
+    /// A person entered the line; after a backslash it goes on.
+    fn human_enter(&mut self) {
+        let slashes = self.typed.iter().rev().take_while(|&&b| b == b'\\');
+        let continued = slashes.count() % 2 == 1;
+        self.line.entered();
+        self.line.dirty = continued;
+        self.typed.clear();
+    }
+
+    /// Follow one typed byte; Ctrl-U is not trusted to empty the line.
+    fn human_byte(&mut self, byte: u8) {
+        match byte {
+            b'\r' | b'\n' => self.human_enter(),
+            0x03 => {
+                self.line.dropped();
+                self.typed.clear();
+            }
+            0x08 | 0x7f => {
+                self.typed.pop();
+                self.line.dirty = true;
+            }
+            _ => {
+                if self.typed.len() >= TYPED_TAIL {
+                    self.typed.remove(0);
+                }
+                self.typed.push(byte);
+                self.line.dirty = true;
+            }
         }
     }
+}
+
+/// Whether these bytes answer a prompt: Enter, ctrl-c, ctrl-d, escape or a menu digit.
+fn answers(data: &[u8]) -> bool {
+    data.iter()
+        .any(|b| matches!(b, b'\r' | b'\n' | 0x03 | 0x04))
+        || matches!(data, [0x1b | b'0'..=b'9'])
+}
+
+/// Whether a command may change the directory of the shell.
+fn changes_dir(text: &str) -> bool {
+    let bare = text.replace("\\\n", "").replace(['\'', '"', '\\'], "");
+    bare.split(|c: char| c.is_whitespace() || ";&|(){}<>`$!".contains(c))
+        .any(|word| matches!(word, "cd" | "pushd" | "popd"))
 }
 
 /// Check the handoff of a new session and choose what it runs.
@@ -151,6 +219,12 @@ fn refused(rule: &str, reason: &str) -> Error {
         .with_hint("use 'nost handoff', or --full if the user asks for it")
 }
 
+/// The error of a send on a line that was not checked.
+fn unchecked() -> Error {
+    refused("dirty line", "the line holds unchecked input")
+        .with_hint("'nost send <name> --key ctrl-c' clears the line")
+}
+
 /// Refuse a request that is too large.
 fn bounded(items: &[SendItem]) -> Result<(), Error> {
     let size = |item: &SendItem| match item {
@@ -166,7 +240,7 @@ fn bounded(items: &[SendItem]) -> Result<(), Error> {
 /// Enter the line: it must be clean and complete in `limited` mode.
 fn enter(full: bool, line: &mut Typed) -> Result<Keystrokes, Error> {
     if !full && line.dirty {
-        return Err(refused("dirty line", "the line holds unchecked input"));
+        return Err(unchecked());
     }
     let slashes = line
         .pending
@@ -177,7 +251,7 @@ fn enter(full: bool, line: &mut Typed) -> Result<Keystrokes, Error> {
     if !full && slashes % 2 == 1 {
         return Err(refused("incomplete", "the command ends with a backslash"));
     }
-    *line = Typed::default();
+    line.entered();
     Ok((b"\r".to_vec(), true))
 }
 
@@ -217,11 +291,11 @@ fn is_editing(name: &str) -> bool {
 /// What a key does to the line, or why it is not allowed.
 fn press(name: &str, full: bool, at_shell: bool, line: &mut Typed) -> Result<(), Error> {
     if name == "ctrl-c" {
-        *line = Typed::default();
+        line.dropped();
         return Ok(());
     }
     if !full && line.dirty {
-        return Err(refused("dirty line", "the line holds unchecked input"));
+        return Err(unchecked());
     }
     match name {
         "ctrl-u" => line.pending.clear(),
@@ -284,6 +358,7 @@ impl Session {
         bounded(&items)?;
         let policy = load::load(&self.start_dir)?;
         self.allowed(full, &policy)?;
+        self.settle_directory();
         let mut line = self.agent.line.clone();
         let keys = items
             .iter()
@@ -355,7 +430,12 @@ impl Session {
             return Ok((bytes, false));
         }
         if line.dirty {
-            return Err(refused("dirty line", "the line holds unchecked input"));
+            return Err(unchecked());
+        }
+        if line.moved {
+            let hint = format!("use 'nost wait {} --state idle' first", self.name);
+            let why = "the shell may still be changing directory";
+            return Err(refused("directory change", why).with_hint(&hint));
         }
         plain(&text)?;
         line.pending.push_str(&text);
@@ -363,6 +443,8 @@ impl Session {
             return Err(refused("length", "the command is too long"));
         }
         self.judge(&line.pending, policy)?;
+        // A newline in the text already runs what comes before it.
+        line.moved |= text.contains('\n') && changes_dir(&line.pending);
         Ok((bytes, false))
     }
 
@@ -381,14 +463,67 @@ impl Session {
 
     /// Whether a shell reads what is typed.
     fn at_shell(&self) -> bool {
+        let child = self.pty.foreground() == Some(self.pty.child);
+        (child && self.kind == Kind::Shell) || SHELLS.contains(&self.front_name().as_str())
+    }
+
+    /// Name of the program in the foreground.
+    fn front_name(&self) -> String {
         let front = self.pty.foreground();
-        if front == Some(self.pty.child) {
-            return self.kind == Kind::Shell;
-        }
         let command = front.map(crate::proc::cmdline).unwrap_or_default();
         let program = command.split(' ').next().unwrap_or_default();
         let name = program.rsplit('/').next().unwrap_or_default();
-        SHELLS.contains(&name.trim_start_matches('-'))
+        name.trim_start_matches('-').to_owned()
+    }
+
+    /// Forget a directory change once the shell is back at its prompt.
+    fn settle_directory(&mut self) {
+        if !self.agent.line.moved || !self.at_prompt() {
+            return;
+        }
+        let pending = &mut self.agent.line.pending;
+        // The lines already run must not move the checked directory again.
+        if let Some(end) = pending.rfind('\n') {
+            pending.drain(..=end);
+        }
+        self.agent.line.moved = false;
+    }
+
+    /// Whether a shell has nothing left to do and shows its prompt.
+    fn at_prompt(&mut self) -> bool {
+        let (_, canonical) = self.sample_echo();
+        let quiet = self.status.active_at.elapsed() >= self.waiting.idle;
+        // A line editor leaves canonical mode; dash has none.
+        let editing = !canonical || ["sh", "dash"].contains(&self.front_name().as_str());
+        quiet && self.input.pending == 0 && self.at_shell() && editing
+    }
+
+    /// The screen without the prompts that input has answered.
+    pub(super) fn unanswered_screen(&mut self) -> Vec<String> {
+        let rows = self.emu.screen_text();
+        let first = self.emu.scrolled();
+        self.waiting
+            .unanswered(&rows, first, &mut self.agent.answered)
+    }
+
+    /// Note that the prompts now on screen are answered.
+    fn note_answered(&mut self) {
+        let rows = self.emu.screen_text();
+        self.agent.answered = self.waiting.prompts(&rows, self.emu.scrolled());
+    }
+
+    /// Resize the emulator, keeping the read and match marks on their lines.
+    pub(super) fn resize_screen(&mut self, rows: u16, cols: u16) {
+        let fresh = self.unanswered_screen();
+        let answered = self.waiting.prompts(&fresh, self.emu.scrolled()).is_empty();
+        let mut marks = [self.agent.read_mark, self.agent.match_from.unwrap_or(0)];
+        self.emu.resize_marked(rows, cols, &mut marks);
+        self.agent.read_mark = marks[0];
+        self.agent.match_from = self.agent.match_from.map(|_| marks[1]);
+        // Reflow moves answered prompts, which stay answered.
+        if answered {
+            self.note_answered();
+        }
     }
 
     /// Queue keystrokes in order and count them as activity.
@@ -396,6 +531,9 @@ impl Session {
         let earliest = [self.input.last(), self.agent.settled];
         let now = Instant::now();
         let mut at = earliest.into_iter().flatten().fold(now, Instant::max);
+        if keys.iter().any(|(bytes, _)| answers(bytes)) {
+            self.note_answered();
+        }
         for (bytes, pause) in keys {
             if pause {
                 at += KEY_DELAY;
@@ -493,6 +631,10 @@ impl Session {
 
     /// Look at the prefill and the waits, at most every [`POLL`].
     pub(super) fn agent_tick(&mut self) {
+        // Called after input is received and before it is written.
+        if std::mem::take(&mut self.agent.answering) {
+            self.note_answered();
+        }
         let now = Instant::now();
         let idle = self.agent.waiters.is_empty() && self.agent.prefill.is_none();
         if idle || self.agent.next_check.is_some_and(|at| at > now) {

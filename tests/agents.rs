@@ -394,3 +394,108 @@ fn agent_guide_is_the_documentation() {
         include_str!("../docs/for-agents.md")
     );
 }
+
+/// Wait until the session stops waiting, then check that it stays so.
+fn answered(env: &Env, name: &str) {
+    reach(env, name, "working");
+    let args = ["wait", name, "--state", "waiting", "--timeout", "2s"];
+    exit(env, &args, 6);
+}
+
+#[test]
+fn an_answered_password_prompt_is_not_waiting() {
+    let env = Env::new();
+    let text = "stty -echo; printf 'Password: '; read x; stty echo; echo; sleep 30";
+    script(&env, "pw", "bash", text);
+    assert_eq!(reach(&env, "pw", "waiting"), "password prompt");
+    env.ok(&["send", "pw", "word", "--full"]);
+    answered(&env, "pw");
+}
+
+#[test]
+fn an_answered_screen_prompt_is_not_waiting_until_a_new_one() {
+    let env = Env::new();
+    let ask = "printf 'Press enter to continue'; read x";
+    let text = format!("{ask}; sleep 3; echo; {ask}; sleep 30");
+    script(&env, "go", "bash", &text);
+    reach(&env, "go", "waiting");
+    env.ok(&["send", "go", "--key", "enter", "--full"]);
+    reach(&env, "go", "working");
+    // The second question, further down, counts.
+    reach(&env, "go", "waiting");
+    let mut term = env.attach(&["open", "go"], 24, 80);
+    term.wait_for("Press enter");
+    term.send(b"\r");
+    answered(&env, "go");
+}
+
+#[test]
+fn a_shell_with_options_is_a_shell() {
+    let env = Env::new();
+    env.ok(&["new", "b", "-d", "--", "bash", "--norc"]);
+    reach(&env, "b", "idle");
+    let run = exit(
+        &env,
+        &["send", "b", "--key", "up", "--key", "enter", "--limited"],
+        5,
+    );
+    assert!(run.err.contains("history"), "{}", run.err);
+}
+
+#[test]
+fn text_is_refused_until_a_directory_change_is_done() {
+    let env = Env::new();
+    std::fs::create_dir(env.home().join("sub")).unwrap();
+    shell(&env, "work");
+    env.ok(&["send", "work", "sleep 2; cd sub", "--limited"]);
+    let run = exit(&env, &["send", "work", "cat ../x", "--limited"], 5);
+    assert!(run.err.contains("nost wait work"), "{}", run.err);
+    reach(&env, "work", "idle");
+    env.ok(&["send", "work", "echo mo''ved", "--limited"]);
+    matching(&env, "work", "^moved$");
+}
+
+#[test]
+fn a_resize_does_not_repeat_old_lines() {
+    let env = Env::new();
+    let text = "for i in 1 2 3 4 5 6 7 8; do printf 'old-%060d\\n' $i; done; \
+                echo READY; read x; echo NEW; sleep 30";
+    script(&env, "r", "sh", text);
+    matching(&env, "r", "^READY$");
+    env.ok(&["read", "r", "--since-last"]);
+    let mut term = env.attach(&["open", "r"], 24, 40);
+    term.wait_for("READY");
+    env.ok(&["send", "r", "", "--full"]);
+    matching(&env, "r", "^NEW$");
+    let new = env.ok(&["read", "r", "--since-last"]);
+    assert!(lines(&new).contains(&"NEW"), "{new}");
+    assert!(!new.contains("old-"), "{new}");
+}
+
+#[test]
+fn a_human_backslash_or_ctrl_u_leaves_the_line_dirty() {
+    let env = Env::new();
+    shell(&env, "work");
+    let mut term = env.attach(&["open", "work"], 24, 80);
+    term.wait_for("$");
+    let refused = || {
+        let run = exit(&env, &["send", "work", "echo x", "--limited"], 5);
+        assert!(run.err.contains("--key ctrl-c"), "{}", run.err);
+    };
+    term.send(b"echo one \\\r");
+    term.wait_for(">");
+    refused();
+    env.ok(&["send", "work", "--key", "ctrl-c", "--limited"]);
+    reach(&env, "work", "idle");
+    term.send(b"two");
+    term.wait_for("two");
+    term.send(b"\x15");
+    until("ctrl-u to empty the line", || {
+        let screen = env.ok(&["read", "work", "--screen"]);
+        (!screen.contains("two")).then_some(())
+    });
+    refused();
+    env.ok(&["send", "work", "--key", "ctrl-c", "--limited"]);
+    env.ok(&["send", "work", "echo cle''an", "--limited"]);
+    matching(&env, "work", "^clean$");
+}

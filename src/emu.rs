@@ -289,13 +289,25 @@ impl Emulator {
             .collect()
     }
 
-    /// The cursor row if it has text, else the last row that has.
+    /// The row that holds the cursor.
     pub fn last_line(&self) -> String {
-        let current = row_text(self.grid(), self.grid().cursor.point.line);
-        if !current.is_empty() {
-            return current;
+        row_text(self.grid(), self.grid().cursor.point.line)
+    }
+
+    /// Resizes like [`Self::resize`] and moves the absolute rows in `marks`
+    /// to where reflow took their lines.
+    pub fn resize_marked(&mut self, rows: u16, cols: u16, marks: &mut [u64]) {
+        let top = self.scrolled as i64;
+        let behind: Vec<_> = marks
+            .iter()
+            .map(|&mark| self.with_primary(|grid| lines_behind(grid, mark as i64 - top)))
+            .collect();
+        self.resize(rows, cols);
+        let top = self.scrolled as i64;
+        for (mark, behind) in marks.iter_mut().zip(behind) {
+            let row = self.with_primary(|grid| row_behind(grid, behind));
+            *mark = (top + row).max(0) as u64;
         }
-        row_text(self.grid(), Line(i32::from(self.last_row()) - 1))
     }
 
     /// Number, from 1, of the last screen row with text; 1 on a blank screen.
@@ -355,6 +367,51 @@ fn logical_lines(grid: &Grid<Cell>, first: i64, last: i64, max: usize) -> Vec<St
         row += 1;
     }
     lines
+}
+
+/// True when a logical line begins at this row, which may be outside the grid.
+fn starts(grid: &Grid<Cell>, row: i64) -> bool {
+    let oldest = -(grid.history_size() as i64);
+    let bottom = grid.screen_lines() as i64;
+    row <= oldest || row >= bottom || !wraps(grid, Line(row as i32 - 1))
+}
+
+/// Logical lines from that of `row` down to that of the cursor; negative below it.
+fn lines_behind(grid: &Grid<Cell>, row: i64) -> i64 {
+    let cursor = i64::from(grid.cursor.point.line.0);
+    let oldest = -(grid.history_size() as i64);
+    let row = row.clamp(oldest, grid.screen_lines() as i64);
+    let count = |from: i64, to: i64| (from + 1..=to).filter(|&r| starts(grid, r)).count() as i64;
+    if row <= cursor {
+        count(row, cursor)
+    } else {
+        -count(cursor, row)
+    }
+}
+
+/// The first row of the logical line `behind` lines before that of the cursor.
+fn row_behind(grid: &Grid<Cell>, behind: i64) -> i64 {
+    let oldest = -(grid.history_size() as i64);
+    let mut row = i64::from(grid.cursor.point.line.0);
+    for _ in behind..0 {
+        row += 1;
+        while !starts(grid, row) {
+            row += 1;
+        }
+    }
+    while behind >= 0 && !starts(grid, row) {
+        row -= 1;
+    }
+    for _ in 0..behind {
+        if row <= oldest {
+            break;
+        }
+        row -= 1;
+        while !starts(grid, row) {
+            row -= 1;
+        }
+    }
+    row
 }
 
 /// True when the row continues on the next one.

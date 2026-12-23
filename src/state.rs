@@ -11,6 +11,8 @@ use crate::seq::printable;
 pub const ECHO_CONFIRM: Duration = Duration::from_millis(120);
 /// Most characters of a prompt line shown in a reason.
 const MAX_PROMPT: usize = 60;
+/// Rows above a prompt that tell it apart from another with the same text.
+const CONTEXT: usize = 3;
 /// A line asking for a secret; it also selects the `password prompt` reason.
 const PASSWORD_LINE: &str = r"(password|passphrase)[^:]{0,60}:\s*\**$";
 /// Default patterns for the line holding the cursor.
@@ -44,6 +46,20 @@ pub enum Kind {
     Command,
 }
 
+/// A prompt on screen: its absolute row, and its text with the rows above.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Prompt {
+    row: u64,
+    text: String,
+}
+
+impl Prompt {
+    /// Whether this is `shown` again; rows above it may have left the screen.
+    fn covers(&self, shown: &Prompt) -> bool {
+        self.row == shown.row && self.text.ends_with(&shown.text)
+    }
+}
+
 /// What is known about a session at one instant.
 #[derive(Debug, Clone, Copy)]
 pub struct Probe<'a> {
@@ -57,7 +73,7 @@ pub struct Probe<'a> {
     pub canonical: bool,
     /// Time since the last output or the last `send`.
     pub quiet: Duration,
-    /// Line holding the cursor.
+    /// Line holding the cursor, blank once its prompt was answered.
     pub last_line: &'a str,
     /// The 15 last non-blank screen rows.
     pub bottom: &'a [String],
@@ -81,6 +97,53 @@ impl Default for Waiting {
             line: default_patterns(&LINE_PATTERNS),
             screen: default_patterns(&SCREEN_PATTERNS),
         }
+    }
+}
+
+impl Waiting {
+    /// The prompt on row `at` of a screen whose first row is absolute row `first`.
+    fn prompt_at(&self, rows: &[String], at: usize, first: u64) -> Option<Prompt> {
+        let patterns = self.line.iter().chain(&self.screen);
+        // What is typed after the match does not make it another prompt.
+        let end = patterns
+            .filter_map(|re| re.find(&rows[at]))
+            .map(|found| found.end())
+            .max()?;
+        let mut text = rows[at.saturating_sub(CONTEXT)..at].join("\n");
+        text.push('\n');
+        text.push_str(&rows[at][..end]);
+        Some(Prompt {
+            row: first + at as u64,
+            text,
+        })
+    }
+
+    /// Every prompt on the screen.
+    pub fn prompts(&self, rows: &[String], first: u64) -> Vec<Prompt> {
+        (0..rows.len())
+            .filter_map(|at| self.prompt_at(rows, at, first))
+            .collect()
+    }
+
+    /// The screen with the rows of answered prompts left blank. An answered
+    /// prompt that is gone is forgotten, so that it counts if it comes back.
+    pub fn unanswered(
+        &self,
+        rows: &[String],
+        first: u64,
+        answered: &mut Vec<Prompt>,
+    ) -> Vec<String> {
+        let shown = self.prompts(rows, first);
+        answered.retain(|a| shown.iter().any(|p| a.covers(p)));
+        let done = |at| {
+            let shown = self.prompt_at(rows, at, first);
+            shown.is_some_and(|p| answered.iter().any(|a| a.covers(&p)))
+        };
+        let blank = |(at, row): (usize, &String)| match done(at) {
+            true => String::new(),
+            false => row.clone(),
+        };
+        rows.iter().enumerate().map(blank).collect()
     }
 }
 
