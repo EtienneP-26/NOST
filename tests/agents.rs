@@ -503,11 +503,16 @@ fn a_human_backslash_or_ctrl_u_leaves_the_line_dirty() {
 #[test]
 fn the_same_question_drawn_again_is_waiting() {
     let env = Env::new();
-    let ask = "printf '\\033[H\\033[2JProceed? [y/n] '; read x";
+    let ask = |n| format!("printf '\\033[H\\033[2JProceed? [y/n] '; touch asked-{n}; read x");
     let other = "printf '\\033[H\\033[2Jbusy'; sleep 0.3";
-    let text = format!("printf '\\033[?1049h'; {ask}; {other}; {ask}; {ask}; sleep 30");
+    let (one, two, three) = (ask(1), ask(2), ask(3));
+    let text = format!("printf '\\033[?1049h'; {one}; {other}; {two}; {three}; sleep 30");
     script(&env, "q", "bash", &text);
-    for _ in 0..3 {
+    for n in 1..=3 {
+        // The state of the question before must not be taken for this one.
+        let asked = env.home().join(format!("asked-{n}"));
+        until("the question", || asked.exists().then_some(()));
+        std::thread::sleep(std::time::Duration::from_millis(600));
         reach(&env, "q", "waiting");
         env.ok(&["send", "q", "y", "--full"]);
     }
