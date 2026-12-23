@@ -17,7 +17,7 @@ pub fn run(_args: NoArgs, _cfg: &Config) -> Result<(), Error> {
 }
 
 /// Name of the session to detach from: the one that owns our terminal.
-fn target(session: Option<SessionInfo>, tty: Option<&str>) -> Result<String, Error> {
+pub(crate) fn target(session: Option<SessionInfo>, tty: Option<&str>) -> Result<String, Error> {
     let Some(session) = session else {
         let msg = "not inside a nost session";
         return Err(Error::new(Code::NotPossible, msg));
@@ -31,7 +31,7 @@ fn target(session: Option<SessionInfo>, tty: Option<&str>) -> Result<String, Err
 }
 
 /// Path of the terminal on the first standard stream that has one.
-fn terminal() -> Option<String> {
+pub(crate) fn terminal() -> Option<String> {
     let (stdin, stderr, stdout) = (io::stdin(), io::stderr(), io::stdout());
     tty_name(&stdin)
         .or_else(|| tty_name(&stderr))

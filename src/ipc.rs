@@ -256,7 +256,7 @@ fn report(result: Result<SessionInfo, Error>) -> Option<SessionInfo> {
         Ok(info) => Some(info),
         Err(e) if e.code == Code::NotFound => None,
         Err(e) => {
-            eprintln!("warning: {}", e.msg.escape_debug());
+            eprintln!("warning: {}", crate::seq::printable(&e.msg));
             None
         }
     }
