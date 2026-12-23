@@ -238,3 +238,20 @@ fn text_sent_right_after_ctrl_c_is_intact() {
         env.ok(&["wait", "work", "--match", &text, "--timeout", "5s"]);
     }
 }
+
+/// Leaving says where the user is and how to come back.
+#[test]
+fn leaving_a_session_says_how_to_come_back() {
+    let env = Env::new();
+    let mut term = env.attach(&["new", "work"], 24, 80);
+    term.wait_for("$");
+    term.send(b"\x1cd");
+    term.wait_for("detached from 'work'; come back with: nost open work");
+    assert_eq!(term.wait_exit(), 0);
+
+    let mut again = env.attach(&["open", "work"], 24, 80);
+    wait_clients(&env, "work", 1);
+    again.send(b"exit\r");
+    again.wait_for("session 'work' has ended; remove it with: nost stop work");
+    assert_eq!(again.wait_exit(), 0);
+}

@@ -24,7 +24,7 @@ use crate::config::{Config, Keys};
 use crate::error::{Code, Error};
 use crate::proto::{self, Attach, Event, FrameReader, Reply, Request};
 use crate::seq::{self, Tracker};
-use crate::{ipc, replay};
+use crate::{ipc, paths, replay};
 
 /// Save and restore the title of the user's terminal.
 const TITLE_PUSH: &[u8] = b"\x1b[22;0t";
@@ -55,29 +55,45 @@ pub fn attach(name: &str, opts: Opts, cfg: &Config) -> Result<(), Error> {
     let mut seen = Seen::new();
     let first = Link::open(name, &opts, &seen)?;
     let mut screen = Screen::enter(winch)?;
-    let failure = follow(first, &mut screen, &mut seen, &opts, cfg);
+    let outcome = follow(first, &mut screen, &mut seen, &opts, cfg);
     drop(screen);
-    if let Some(e) = failure? {
+    let (failure, farewell) = outcome?;
+    if let Some(e) = failure {
         eprintln!("warning: could not switch: {}", seq::printable(&e.msg));
     }
+    eprintln!("[nost] {farewell}");
     Ok(())
 }
 
-/// Stay attached from session to session; return why a switch failed, if one did.
+/// What to tell the user who is back in the shell that started us.
+fn farewell(name: &str, ended: bool) -> String {
+    // The session may have been renamed since we entered it.
+    let known = paths::find(name).is_some();
+    match (ended, known) {
+        (true, true) => format!("session '{name}' has ended; remove it with: nost stop {name}"),
+        (false, true) => format!("detached from '{name}'; come back with: nost open {name}"),
+        (true, false) => "the session has ended; see the others with: nost list".into(),
+        (false, false) => "detached; see your sessions with: nost list".into(),
+    }
+}
+
+/// Stay attached from session to session; return why a switch failed, if one did,
+/// and the message to leave with.
 fn follow(
     mut link: Link,
     screen: &mut Screen,
     seen: &mut Seen,
     opts: &Opts,
     cfg: &Config,
-) -> Result<Option<Error>, Error> {
+) -> Result<(Option<Error>, String), Error> {
     let mut failure = None;
     loop {
         let (id, name) = (link.id.clone(), link.name.clone());
         let left = View::new(link, opts, &cfg.keys).run(screen);
         screen.park(left.as_ref().ok().and_then(|l| l.last_row));
-        let Some((target, line)) = left?.next else {
-            return Ok(failure);
+        let left = left?;
+        let Some((target, line)) = left.next else {
+            return Ok((failure, farewell(&name, left.ended)));
         };
         seen.insert(id, line);
         link = go_to(&target, &name, opts, seen, &mut failure)?;
@@ -303,6 +319,8 @@ struct Left {
     last_row: Option<u16>,
     /// Session to switch to, and the line this one was at.
     next: Option<(String, u64)>,
+    /// The program of the session has ended.
+    ended: bool,
 }
 
 /// A menu asked for or shown.
@@ -650,7 +668,10 @@ impl View {
                 let next = self.target.take().map(|t| (t, line));
                 Some(self.left(last_row, next, screen))
             }
-            Event::Ended { last_row, .. } => Some(self.left(last_row, None, screen)),
+            Event::Ended { last_row, .. } => Some(Left {
+                ended: true,
+                ..self.left(last_row, None, screen)
+            }),
         }
     }
 
@@ -660,6 +681,7 @@ impl View {
         Left {
             last_row: Some(last_row),
             next,
+            ended: false,
         }
     }
 }
