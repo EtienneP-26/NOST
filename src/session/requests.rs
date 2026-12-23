@@ -34,6 +34,8 @@ impl Session {
         match proto::decode_request(payload) {
             // Answered by the shutdown, once the socket is gone.
             Ok(Request::Stop) => self.stop = Some(Some(id)),
+            // Answered once the condition holds.
+            Ok(Request::Wait { cond, timeout_ms }) => self.start_wait(id, cond, timeout_ms),
             Ok(request) => {
                 let answer = self.answer(request);
                 self.respond(id, answer);
@@ -45,7 +47,7 @@ impl Session {
         }
     }
 
-    /// Carry out a request other than `Stop`.
+    /// Carry out a request other than `Stop` and `Wait`, answered later.
     fn answer(&mut self, request: Request) -> Result<Reply, Error> {
         match request {
             Request::Info => Ok(Reply::Info(self.info())),
@@ -53,11 +55,13 @@ impl Session {
             Request::SwitchLeader { target } => self.switch_leader(target),
             Request::DetachLeader => Ok(self.detach_each(self.clients.leader())),
             Request::DetachAll => Ok(self.detach_each(self.clients.attached())),
-            // Hook for the agent requests (`agent.rs`).
-            Request::Read { .. } | Request::Send { .. } | Request::Wait { .. } => {
-                Err(Error::new(Code::NotPossible, "not implemented yet"))
-            }
-            Request::Stop => Ok(Reply::Done),
+            Request::Send { items, full } => self.send(items, full),
+            Request::Read {
+                lines,
+                screen,
+                since_last,
+            } => Ok(self.read(lines, screen, since_last)),
+            Request::Stop | Request::Wait { .. } => Ok(Reply::Done),
         }
     }
 
@@ -168,11 +172,12 @@ impl Session {
         self.human_input(data);
     }
 
-    /// What a person typed. Hook for the agent line state (`agent.rs`).
+    /// What a person typed.
     fn human_input(&mut self, data: Vec<u8>) {
         if data.iter().any(|&b| b == b'\r' || b == b'\n') {
             self.handoff = None;
         }
+        self.agent.human(&data);
         self.push_input(data, Instant::now());
     }
 

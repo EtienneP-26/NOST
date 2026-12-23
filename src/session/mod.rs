@@ -79,6 +79,11 @@ impl Input {
         self.chunks.front().map(|c| c.not_before)
     }
 
+    /// Time of the chunk queued last.
+    fn last(&self) -> Option<Instant> {
+        self.chunks.back().map(|c| c.not_before)
+    }
+
     /// Write what is due, as far as the terminal takes it.
     fn write(&mut self, to: BorrowedFd) {
         let now = Instant::now();
@@ -225,6 +230,7 @@ struct Session {
     cols: u16,
     clients: Clients,
     input: Input,
+    agent: agent::Agent,
     /// Set while the terminal is hung up, to not spin on it.
     read_after: Option<Instant>,
     exit: Option<Exit>,
@@ -256,10 +262,11 @@ fn read_spec(from: impl Read) -> Result<SessionSpec, Error> {
     from.take(proto::MAX_FRAME as u64)
         .read_to_end(&mut input)
         .map_err(|e| failed("cannot read the session description", e))?;
-    let spec: SessionSpec =
+    let mut spec: SessionSpec =
         serde_json::from_slice(&input).map_err(|e| failed("malformed session description", e))?;
     paths::valid_name(&spec.name)?;
     spec.group.as_deref().map_or(Ok(()), paths::valid_name)?;
+    agent::prepare(&mut spec)?;
     Ok(spec)
 }
 
@@ -386,7 +393,9 @@ impl Session {
             // Still under the lock, so nobody has seen this socket.
             let _ = fs::remove_file(socket);
         })?;
-        Ok(Session::new(spec, cfg, id, dir, listener, signals, pty))
+        let mut session = Session::new(spec, cfg, id, dir, listener, signals, pty);
+        session.begin_handoff();
+        Ok(session)
     }
 
     /// Put together the state of a session that has just started.
@@ -422,6 +431,7 @@ impl Session {
             cols,
             clients: Clients::default(),
             input: Input::default(),
+            agent: agent::Agent::default(),
             read_after: None,
             exit: None,
             waiting: cfg.waiting.clone(),
@@ -507,9 +517,8 @@ impl Session {
 
     /// Time until the next thing that is due.
     fn timeout(&self) -> Duration {
-        // Hook: a pending `wait` will need a shorter tick here.
         let now = Instant::now();
-        [self.input.due(), self.read_after]
+        [self.input.due(), self.read_after, self.agent.wake_at()]
             .into_iter()
             .flatten()
             .filter(|&at| at > now)
@@ -541,6 +550,7 @@ impl Session {
                 self.receive(id);
             }
         }
+        self.agent_tick();
         self.input.write(self.pty.master.as_fd());
         self.flush();
         self.tick();
@@ -759,6 +769,12 @@ impl Session {
 
     /// Classify the session again.
     fn refresh(&mut self) {
+        let found = self.classify(self.status.active_at.elapsed());
+        self.status.set(found);
+    }
+
+    /// What the session would be after `quiet` without output.
+    fn classify(&mut self, quiet: Duration) -> (State, Option<String>) {
         let (echo, canonical) = self.sample_echo();
         let last_line = self.emu.last_line();
         let mut bottom = self.emu.screen_text();
@@ -770,12 +786,11 @@ impl Session {
             fg_is_shell: self.pty.foreground() == Some(self.pty.child),
             echo: echo || (canonical && !self.status.hidden()),
             canonical,
-            quiet: self.status.active_at.elapsed(),
+            quiet,
             last_line: &last_line,
             bottom: &bottom[bottom.len().saturating_sub(15)..],
         };
-        let found = state::classify(&probe, &self.waiting);
-        self.status.set(found);
+        state::classify(&probe, &self.waiting)
     }
 
     /// Path of our socket.
@@ -831,6 +846,7 @@ impl Session {
     /// End the programs, remove the socket, then say goodbye.
     fn shutdown(&mut self) {
         let survivors = self.kill_programs();
+        self.check_waits();
         // Removed before the answer, so that the caller finds no session left.
         if let Err(e) = fs::remove_file(self.socket())
             && e.kind() != ErrorKind::NotFound
@@ -869,7 +885,7 @@ fn drain_pipe(mut pipe: &UnixStream) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use std::io::{BufRead, BufReader};
     use std::process::{Child, Command, Stdio};
 
@@ -890,20 +906,29 @@ mod tests {
     }
 
     /// A session in its own runtime directory, stopped when the test ends.
-    struct Running {
-        dir: tempfile::TempDir,
+    pub(super) struct Running {
+        pub(super) dir: tempfile::TempDir,
         process: Child,
         info: SessionInfo,
     }
 
     impl Running {
         /// Start `script` with `sh`, 24 rows and 80 columns.
-        fn start(script: &str) -> Self {
+        pub(super) fn start(script: &str) -> Self {
             Self::spawn(Some(vec!["sh".into(), "-c".into(), script.into()]))
         }
 
         /// Start a session named `t`.
-        fn spawn(command: Option<Vec<String>>) -> Self {
+        pub(super) fn spawn(command: Option<Vec<String>>) -> Self {
+            Self::launch(command, None, &[])
+        }
+
+        /// Start a session named `t`, with a handoff and more environment.
+        pub(super) fn launch(
+            command: Option<Vec<String>>,
+            handoff: Option<Handoff>,
+            env: &[(&str, &str)],
+        ) -> Self {
             let dir = tempfile::tempdir().unwrap();
             let mut process = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "session::tests::session_helper"])
@@ -911,6 +936,7 @@ mod tests {
                 .env("NOST_TEST_SESSION", "1")
                 .env("NOST_RUNTIME_DIR", dir.path())
                 .env("SHELL", "/bin/sh")
+                .envs(env.iter().copied())
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .spawn()
@@ -922,7 +948,7 @@ mod tests {
                 command,
                 rows: 24,
                 cols: 80,
-                handoff: None,
+                handoff,
             };
             let input = serde_json::to_vec(&spec).unwrap();
             process.stdin.take().unwrap().write_all(&input).unwrap();
@@ -931,7 +957,7 @@ mod tests {
         }
 
         /// A new connection to the session `name`.
-        fn connect(&self, name: &str) -> Peer {
+        pub(super) fn connect(&self, name: &str) -> Peer {
             let stream = UnixStream::connect(self.dir.path().join(format!("{name}.sock"))).unwrap();
             stream
                 .set_read_timeout(Some(Duration::from_secs(20)))
@@ -944,7 +970,7 @@ mod tests {
         }
 
         /// Send one request and read the response.
-        fn request(&self, name: &str, request: &Request) -> Result<Reply, Error> {
+        pub(super) fn request(&self, name: &str, request: &Request) -> Result<Reply, Error> {
             let mut peer = self.connect(name);
             peer.send(proto::REQUEST, &serde_json::to_vec(request).unwrap());
             let (ty, payload) = peer.next().expect("no response");
@@ -963,7 +989,7 @@ mod tests {
         }
 
         /// Attach a terminal of the given size.
-        fn attach(&self, rows: u16, cols: u16, read_only: bool) -> Peer {
+        pub(super) fn attach(&self, rows: u16, cols: u16, read_only: bool) -> Peer {
             let mut peer = self.connect("t");
             let attach = Attach {
                 proto: proto::VERSION,
@@ -980,7 +1006,7 @@ mod tests {
         }
 
         /// Wait until the description satisfies `wanted`.
-        fn until(&self, wanted: impl Fn(&SessionInfo) -> bool) -> SessionInfo {
+        pub(super) fn until(&self, wanted: impl Fn(&SessionInfo) -> bool) -> SessionInfo {
             let start = Instant::now();
             loop {
                 let info = self.info();
@@ -1032,7 +1058,7 @@ mod tests {
     }
 
     /// A client connection.
-    struct Peer {
+    pub(super) struct Peer {
         stream: UnixStream,
         reader: FrameReader,
         /// Payloads of the output and snapshots read by [`Peer::expect`].
@@ -1041,12 +1067,12 @@ mod tests {
 
     impl Peer {
         /// Send one frame.
-        fn send(&mut self, ty: u8, payload: &[u8]) {
+        pub(super) fn send(&mut self, ty: u8, payload: &[u8]) {
             self.stream.write_all(&proto::encode(ty, payload)).unwrap();
         }
 
         /// The next frame; `None` once the session closed the connection.
-        fn next(&mut self) -> Option<(u8, Vec<u8>)> {
+        pub(super) fn next(&mut self) -> Option<(u8, Vec<u8>)> {
             let mut chunk = [0; 8192];
             loop {
                 if let Some(frame) = self.reader.next().unwrap() {
@@ -1060,7 +1086,7 @@ mod tests {
         }
 
         /// Read until the output holds `text`.
-        fn expect(&mut self, text: &str) {
+        pub(super) fn expect(&mut self, text: &str) {
             while !contains(&self.seen, text) {
                 let (ty, payload) = self.next().expect("closed");
                 if ty == proto::OUTPUT || ty == proto::SNAPSHOT {
@@ -1184,7 +1210,7 @@ mod tests {
         assert_eq!(session.info().clients, 0);
     }
 
-    /// The socket follows the name, and other requests are refused for now.
+    /// The socket follows the name, and bad requests are refused.
     #[test]
     fn rename_and_refusals() {
         let session = Running::start("cat");
@@ -1199,13 +1225,6 @@ mod tests {
             panic!("no description");
         };
         assert_eq!(info.name, "u");
-        let read = Request::Read {
-            lines: None,
-            screen: true,
-            since_last: false,
-        };
-        let refused = session.request("u", &read).unwrap_err();
-        assert_eq!(refused.code, Code::NotPossible);
         let mut peer = session.connect("u");
         peer.send(proto::REQUEST, br#"{"op":"dance"}"#);
         let (_, payload) = peer.next().unwrap();
