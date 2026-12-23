@@ -582,6 +582,8 @@ fn shell_session(shell: &str) {
         return;
     }
     let env = Env::new();
+    // Ubuntu's global zshrc may ask a question about insecure directories.
+    std::fs::write(env.home().join(".zshenv"), "skip_global_compinit=1\n").unwrap();
     std::fs::write(env.home().join(".zshrc"), "PS1='$ '\n").unwrap();
     let mut term = env.attach(&["new", "work", "--", shell], 24, 80);
     term.send("echo IN''SIDE é 中\r".as_bytes());
