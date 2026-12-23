@@ -608,3 +608,18 @@ fn zsh_session() {
 fn fish_session() {
     shell_session("fish");
 }
+
+#[test]
+fn terminal_without_a_size_gets_24_by_80() {
+    let env = Env::new();
+    let mut term = env.attach(&["new", "work"], 30, 100);
+    term.wait_for("$");
+    // The latest client sets the size, and `stty` takes away the size of this one.
+    let open = "stty rows 0 cols 0; exec nost open work";
+    env.ok(&[
+        "new", "outer", "-d", "--", "env", "-u", "NOST_ID", "sh", "-c", open,
+    ]);
+    wait_clients(&env, "work", 2);
+    env.ok(&["send", "work", "stty size"]);
+    env.ok(&["wait", "work", "--match", "^24 80", "--timeout", "5s"]);
+}

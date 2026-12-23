@@ -121,10 +121,14 @@ impl Drop for RawMode {
     }
 }
 
-/// The size of the user's terminal as `(rows, columns)`.
+/// The size of the user's terminal as `(rows, columns)`, 24 by 80 if it has none.
 pub fn size() -> Result<(u16, u16), Error> {
     let size = rustix::termios::tcgetwinsize(io::stdout()).map_err(|e| failed(e.into()))?;
-    Ok((size.ws_row, size.ws_col))
+    // Some tools open a terminal without ever giving it a size.
+    Ok(match (size.ws_row, size.ws_col) {
+        (0, _) | (_, 0) => (24, 80),
+        known => known,
+    })
 }
 
 /// Refuse to go on unless both stdin and stdout are a terminal.
