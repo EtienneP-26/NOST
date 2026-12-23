@@ -113,7 +113,7 @@ In one step from your PC:
 ssh -t user@server nost open work
 ```
 
-`-t` gives NOST a terminal. This exact line has not been tested over a real SSH connection. If the server answers that `nost` is not found, use the full path, such as `~/.local/bin/nost`.
+`-t` gives NOST a terminal. It was tested over a real OpenSSH connection to a Debian container. If the server answers that `nost` is not found, use the full path, such as `~/.local/bin/nost`.
 
 ### Several sessions
 

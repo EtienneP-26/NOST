@@ -1,6 +1,6 @@
 # SSH recipes
 
-`user@server` is an example. NOST has not been tested over a real SSH connection with these recipes.
+`user@server` is an example. Creating, losing the connection, reopening, switching and copying were tested over OpenSSH to a Debian container. The `ControlMaster` and `~/.ssh/config` recipes were not.
 
 ## Open a session in one command
 
