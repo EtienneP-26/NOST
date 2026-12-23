@@ -141,11 +141,13 @@ Ended sessions stay listed and readable until `nost stop`.
 
 ## Handoff: sudo, passwords and anything needing the human
 
-`handoff` creates a new session that waits for the human. Use it for `sudo`, passwords, logins, confirmations and decisions.
+`handoff` creates a new session for the human to open. Use it for `sudo`, passwords, logins, confirmations and decisions.
 
 ```sh
 nost handoff install --limited --note "Installs ripgrep, needs your sudo password" "sudo apt install ripgrep"
 ```
+
+Without `--prefill`, the command **starts at once** and stops at its own prompt, such as the password of `sudo`. If it asks nothing, nothing waits for the human. When the human must approve the command itself, use `--prefill`.
 
 With `--prefill`, the command is typed but not run. The human reviews it and presses Enter. A prefilled command is a single line.
 
